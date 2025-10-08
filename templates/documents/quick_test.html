@@ -1,0 +1,102 @@
+<!-- templates/documents/quick_test.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4>AI内容生成测试</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="testTopic" class="form-label">测试主题</label>
+                        <input type="text" class="form-control" id="testTopic" 
+                               value="人工智能在教育领域的应用">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="testType" class="form-label">文档类型</label>
+                        <select class="form-select" id="testType">
+                            <option value="academic">学术论文</option>
+                            <option value="business">商业报告</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="testAI()" class="btn btn-primary w-100">测试AI生成</button>
+                    
+                    <div id="testResult" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function testAI() {
+    const topic = document.getElementById('testTopic').value;
+    const docType = document.getElementById('testType').value;
+    const resultDiv = document.getElementById('testResult');
+    
+    resultDiv.innerHTML = '<div class="alert alert-info">正在生成内容，请稍候...</div>';
+    
+    try {
+        const response = await fetch('/documents/api/generate-content/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken(),
+            },
+            body: JSON.stringify({
+                topic: topic,
+                document_type: docType
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h5>✅ 生成成功！</h5>
+                    <div style="max-height: 400px; overflow-y: auto; background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                        <pre style="white-space: pre-wrap;">${data.content}</pre>
+                    </div>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h5>❌ 生成失败</h5>
+                    <p>${data.error}</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>❌ 请求失败</h5>
+                <p>${error.message}</p>
+            </div>
+        `;
+    }
+}
+
+function getCSRFToken() {
+    const name = 'csrftoken';
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

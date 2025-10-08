@@ -1,0 +1,356 @@
+<!-- templates/documents/generate.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <!-- Subscription Status Card -->
+            <div class="card mb-4 border-{% if monthly_docs_remaining > 0 %}success{% else %}warning{% endif %}">
+                <div class="card-header bg-{% if monthly_docs_remaining > 0 %}light{% else %}warning text-dark{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">
+                                <i class="fas fa-crown me-2"></i>
+                                当前计划: <span class="badge bg-primary">{{ user.get_subscription_plan_display }}</span>
+                            </h6>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">
+                                本月使用: {{ monthly_docs_count }}/{% if user_plan.max_documents_per_month == 0 %}∞{% else %}{{ user_plan.max_documents_per_month }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-grow-1">
+                                    <p class="mb-1">
+                                        <strong>剩余次数:</strong> 
+                                        <span class="badge bg-{% if monthly_docs_remaining > 0 %}success{% else %}danger{% endif %}">
+                                            {% if user_plan.max_documents_per_month == 0 %}
+                                                无限制
+                                            {% else %}
+                                                {{ monthly_docs_remaining }} 次
+                                            {% endif %}
+                                        </span>
+                                    </p>
+                                    <p class="mb-0 text-muted small">
+                                        <i class="fas fa-info-circle me-1"></i>
+                                        字数限制: {% if user_plan.max_words_per_document == 0 %}无限制{% else %}{{ user_plan.max_words_per_document }}字{% endif %}
+                                        • 图表: {% if user_plan.support_charts %}✅{% else %}❌{% endif %}
+                                        • 公式: {% if user_plan.support_formulas %}✅{% else %}❌{% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
+                            <a href="{% url 'subscription_plans' %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-rocket me-1"></i> 升级计划
+                            </a>
+                            {% else %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-1"></i> 可生成
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    {% if user_plan.max_documents_per_month > 0 %}
+                    <div class="mt-2">
+                        <div class="progress" style="height: 6px;">
+                            <div class="progress-bar 
+                                {% if usage_percentage < 70 %}bg-success
+                                {% elif usage_percentage < 90 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                style="width: {{ usage_percentage }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            使用进度: {{ usage_percentage }}%
+                            {% if usage_percentage > 80 %}
+                            - 即将用完
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Document Generation Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h4>
+                        <i class="fas fa-file-alt me-2"></i>
+                        生成新文档
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
+                    <div class="alert alert-warning">
+                        <h6>
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            已达到本月生成限制
+                        </h6>
+                        <p class="mb-2">您已经使用了本月的所有 {{ user_plan.max_documents_per_month }} 次生成机会。</p>
+                        <p class="mb-0">
+                            <a href="{% url 'subscription_plans' %}" class="alert-link">升级订阅计划</a> 
+                            以获得更多生成次数和高级功能。
+                        </p>
+                    </div>
+                    {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="topic" class="form-label">
+                                <i class="fas fa-pen me-1"></i>
+                                文档主题 *
+                            </label>
+                            <input type="text" class="form-control" id="topic" name="topic" 
+                                   placeholder="例如：人工智能在教育领域的应用研究" required
+                                   {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="document_type" class="form-label">
+                                <i class="fas fa-file me-1"></i>
+                                文档类型
+                            </label>
+                            <select class="form-select" id="document_type" name="document_type"
+                                    {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+                                <option value="academic" {% if default_type == 'academic' %}selected{% endif %}>📚 学术论文</option>
+                                <option value="business" {% if default_type == 'business' %}selected{% endif %}>💼 商业报告</option>
+                                <option value="general">📄 通用文档</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="word_count" class="form-label">
+                                <i class="fas fa-ruler me-1"></i>
+                                字数要求
+                            </label>
+                            <input type="number" class="form-control" id="word_count" name="word_count" 
+                                   value="{% if user_plan.max_words_per_document > 0 %}{{ user_plan.max_words_per_document|add:'-500' }}{% else %}1000{% endif %}" 
+                                   min="500" 
+                                   max="{% if user_plan.max_words_per_document == 0 %}10000{% else %}{{ user_plan.max_words_per_document }}{% endif %}"
+                                   {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+                            <div class="form-text">
+                                {% if user_plan.max_words_per_document > 0 %}
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    您的计划支持最多 {{ user_plan.max_words_per_document }} 字（建议: 500-{{ user_plan.max_words_per_document }}字）
+                                {% else %}
+                                    <i class="fas fa-infinity me-1"></i>
+                                    无限制字数（建议: 500-10000字）
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="include_charts" name="include_charts" 
+                                       {% if not user_plan.support_charts %}disabled{% else %}checked{% endif %}>
+                                <label class="form-check-label {% if not user_plan.support_charts %}text-muted{% endif %}" for="include_charts">
+                                    <i class="fas fa-chart-bar me-1"></i>
+                                    包含图表标记
+                                    {% if not user_plan.support_charts %}
+                                    <span class="badge bg-secondary ms-1">需升级</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="include_formulas" name="include_formulas"
+                                       {% if not user_plan.support_formulas %}disabled{% endif %}>
+                                <label class="form-check-label {% if not user_plan.support_formulas %}text-muted{% endif %}" for="include_formulas">
+                                    <i class="fas fa-square-root-alt me-1"></i>
+                                    包含公式标记
+                                    {% if not user_plan.support_formulas %}
+                                    <span class="badge bg-secondary ms-1">需升级</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Feature Availability Alert -->
+                        {% if not user_plan.support_charts or not user_plan.support_formulas %}
+                        <div class="alert alert-info">
+                            <h6>
+                                <i class="fas fa-star me-2"></i>
+                                解锁高级功能
+                            </h6>
+                            <p class="mb-0">
+                                升级到 
+                                <a href="{% url 'subscription_plans' %}" class="alert-link">高级计划</a> 
+                                即可使用图表和公式等高级功能。
+                            </p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="alert alert-info">
+                            <h6>
+                                <i class="fas fa-lightbulb me-2"></i>
+                                提示
+                            </h6>
+                            <p class="mb-0">系统将使用AI生成专业文档内容，并自动创建Word文档格式。</p>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3" 
+                                {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+                            <i class="fas fa-rocket me-2"></i>
+                            {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
+                                已达到生成限制
+                            {% else %}
+                                🚀 开始生成文档 (剩余 {{ monthly_docs_remaining }} 次)
+                            {% endif %}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-crown fa-2x text-warning mb-3"></i>
+                            <h6>需要更多次数？</h6>
+                            <p class="small text-muted">升级计划获得无限制生成</p>
+                            <a href="{% url 'subscription_plans' %}" class="btn btn-outline-warning btn-sm w-100">
+                                查看订阅计划
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-history fa-2x text-info mb-3"></i>
+                            <h6>查看历史文档</h6>
+                            <p class="small text-muted">管理您已生成的文档</p>
+                            <a href="{% url 'documents:document_list' %}" class="btn btn-outline-info btn-sm w-100">
+                                我的文档列表
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Example Topics -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6>
+                        <i class="fas fa-lightbulb me-2"></i>
+                        主题示例
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>📚 学术论文：</h6>
+                            <ul class="small">
+                                <li>人工智能在教育领域的应用研究</li>
+                                <li>区块链技术在供应链管理中的创新应用</li>
+                                <li>可持续发展与绿色能源的未来趋势</li>
+                                <li>机器学习在医疗诊断中的准确性与效率</li>
+                                <li>5G技术对物联网发展的影响分析</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>💼 商业报告：</h6>
+                            <ul class="small">
+                                <li>2024年人工智能市场分析与发展策略</li>
+                                <li>远程办公模式对企业文化建设的影响研究</li>
+                                <li>新能源汽车行业竞争格局分析</li>
+                                <li>数字化转型对传统企业的影响与对策</li>
+                                <li>跨境电商发展趋势与市场机遇分析</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.progress {
+    background-color: #e9ecef;
+    border-radius: 10px;
+}
+.progress-bar {
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+.card {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e3e6f0;
+}
+.card-header {
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+}
+.btn-lg {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+</style>
+
+<script>
+// Update word count max based on user plan
+document.addEventListener('DOMContentLoaded', function() {
+    const wordCountInput = document.getElementById('word_count');
+    const maxWords = {{ user_plan.max_words_per_document|default:10000 }};
+    
+    if (maxWords > 0) {
+        wordCountInput.max = maxWords;
+        wordCountInput.title = `最大字数: ${maxWords}`;
+    }
+    
+    // Update button text with remaining count
+    const submitButton = document.querySelector('button[type="submit"]');
+    if (submitButton && !submitButton.disabled) {
+        const remaining = {{ monthly_docs_remaining }};
+        if (remaining === 1) {
+            submitButton.innerHTML = '<i class="fas fa-rocket me-2"></i> 🚀 开始生成文档 (最后1次机会)';
+        }
+    }
+    
+    // Add real-time validation for word count
+    wordCountInput.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        const max = parseInt(this.max);
+        
+        if (value > max) {
+            this.value = max;
+            showToast(`字数不能超过 ${max} 字`, 'warning');
+        }
+    });
+});
+
+function showToast(message, type = 'info') {
+    // Simple toast notification
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+    toast.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+    }, 3000);
+}
+</script>
+
+{% endblock %}

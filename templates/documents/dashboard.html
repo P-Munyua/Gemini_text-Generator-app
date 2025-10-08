@@ -1,0 +1,117 @@
+<!-- templates/documents/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>欢迎回来, {{ user.username }}! 👋</h2>
+            <p class="text-muted">智能文档生成系统已就绪</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'documents:generate_document' %}" class="btn btn-primary btn-lg">🚀 生成新文档</a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">{{ total_tasks }}</h5>
+                    <p class="card-text">总文档数</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">{{ completed_tasks }}</h5>
+                    <p class="card-text">已完成</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">{{ user_tasks.count }}</h5>
+                    <p class="card-text">最近文档</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Documents -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>最近生成的文档</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_tasks %}
+                        <div class="list-group">
+                            {% for task in user_tasks %}
+                            <a href="{% url 'documents:document_detail' task.id %}" class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ task.topic }}</h6>
+                                    <small class="text-{% if task.status == 'completed' %}success{% else %}warning{% endif %}">
+                                        {{ task.get_status_display }}
+                                    </small>
+                                </div>
+                                <p class="mb-1">类型: {{ task.get_document_type_display }} | 字数: {{ task.word_count }}</p>
+                                <small>创建时间: {{ task.created_at|date:"Y-m-d H:i" }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">还没有生成过文档，<a href="{% url 'documents:generate_document' %}">立即开始</a>！</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>快速开始</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card feature-card">
+                                <div class="card-body text-center">
+                                    <h5>📚 学术论文</h5>
+                                    <p>生成专业的学术论文</p>
+                                    <a href="{% url 'documents:generate_document' %}?type=academic" class="btn btn-outline-primary">开始生成</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card feature-card">
+                                <div class="card-body text-center">
+                                    <h5>💼 商业报告</h5>
+                                    <p>创建专业的商业分析报告</p>
+                                    <a href="{% url 'documents:generate_document' %}?type=business" class="btn btn-outline-success">开始生成</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card feature-card">
+                                <div class="card-body text-center">
+                                    <h5>🔬 快速测试</h5>
+                                    <p>测试AI内容生成功能</p>
+                                    <a href="{% url 'documents:quick_test' %}" class="btn btn-outline-info">立即测试</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

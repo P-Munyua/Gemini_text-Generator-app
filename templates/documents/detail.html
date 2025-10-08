@@ -1,0 +1,105 @@
+<!-- templates/documents/detail.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>{{ task.topic }}</h4>
+                    <span class="badge bg-{% if task.status == 'completed' %}success{% elif task.status == 'failed' %}danger{% else %}warning{% endif %}">
+                        {{ task.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Word Count Information -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>文档类型:</strong> {{ task.get_document_type_display }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>目标字数:</strong> {{ task.word_count }}字
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>实际生成:</strong> 
+                            {% if task.actual_word_count %}
+                                {{ task.actual_word_count }}字
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>准确率:</strong> 
+                            {% if accuracy %}
+                                {{ accuracy|floatformat:1 }}%
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>创建时间:</strong> {{ task.created_at|date:"Y-m-d H:i" }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>完成时间:</strong> 
+                            {% if task.completed_at %}
+                                {{ task.completed_at|date:"Y-m-d H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Features Used -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>功能使用:</strong>
+                            {% if task.include_charts %}
+                                <span class="badge bg-info me-1">图表</span>
+                            {% endif %}
+                            {% if task.include_formulas %}
+                                <span class="badge bg-info me-1">公式</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if task.generated_content %}
+                        <div class="mb-3">
+                            <h5>生成内容：</h5>
+                            <div class="border p-3 bg-light" style="max-height: 500px; overflow-y: auto;">
+                                <pre style="white-space: pre-wrap; font-family: inherit;">{{ task.generated_content }}</pre>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    {% if task.error_message %}
+                        <div class="alert alert-danger">
+                            <h6>错误信息：</h6>
+                            <p class="mb-0">{{ task.error_message }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex gap-2">
+                        {% if task.output_file %}
+                            <a href="{% url 'documents:document_download' task.id %}" class="btn btn-success">
+                                <i class="fas fa-download"></i> 下载Word文档
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'documents:generate_document' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 生成新文档
+                        </a>
+                        <a href="{% url 'documents:document_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-list"></i> 返回列表
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

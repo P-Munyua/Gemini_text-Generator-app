@@ -1,0 +1,127 @@
+<!-- templates/users/profile.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>个人资料</h4>
+                    <span class="badge bg-{% if user.subscription_plan == 'pro' %}warning{% elif user.subscription_plan == 'enterprise' %}danger{% else %}secondary{% endif %} fs-6">
+                        {{ user.get_subscription_plan_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Basic Info -->
+                        <div class="col-md-6">
+                            <h6>基本信息</h6>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th>用户名:</th>
+                                    <td>{{ user.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>邮箱:</th>
+                                    <td>{{ user.email|default:"未设置" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>手机号:</th>
+                                    <td>
+                                        {{ user.phone_number|default:"未设置" }}
+                                        {% if user.phone_verified %}
+                                            <span class="badge bg-success ms-2">已验证</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>微信ID:</th>
+                                    <td>{{ user.wechat_id|default:"未设置" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>注册时间:</th>
+                                    <td>{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>最后登录:</th>
+                                    <td>{{ user.last_login|date:"Y-m-d H:i"|default:"从未登录" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <!-- Subscription & Stats -->
+                        <div class="col-md-6">
+                            <h6>订阅状态</h6>
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6>当前计划: {{ user.get_subscription_plan_display }}</h6>
+                                    <p class="mb-1">
+                                        <strong>状态:</strong> 
+                                        {% if user.is_subscription_active %}
+                                            <span class="text-success">✅ 有效</span>
+                                        {% else %}
+                                            <span class="text-warning">⚠️ 已过期</span>
+                                        {% endif %}
+                                    </p>
+                                    {% if user.subscription_expires %}
+                                        <p class="mb-0"><strong>到期时间:</strong> {{ user.subscription_expires|date:"Y年m月d日" }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <h6>文档统计</h6>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-body py-2">
+                                            <h5>{{ total_tasks }}</h5>
+                                            <small>总文档</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body py-2">
+                                            <h5>{{ completed_tasks }}</h5>
+                                            <small>已完成</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body py-2">
+                                            <h5>{{ pending_tasks }}</h5>
+                                            <small>进行中</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="{% url 'documents:dashboard' %}" class="btn btn-primary">
+                                    <i class="fas fa-tachometer-alt"></i> 返回控制台
+                                </a>
+                                <a href="{% url 'subscription_plans' %}" class="btn btn-success">
+                                    <i class="fas fa-crown"></i> 管理订阅
+                                </a>
+                                <a href="{% url 'documents:document_list' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-file-alt"></i> 我的文档
+                                </a>
+                                <a href="{% url 'documents:generate_document' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus"></i> 生成新文档
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

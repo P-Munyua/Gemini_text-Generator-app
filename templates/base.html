@@ -1,0 +1,209 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WPS智能文档生成系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand { font-weight: bold; }
+        .hero-section { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 80px 0; }
+        .feature-card { transition: transform 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); }
+        .subscription-badge-free { background-color: #6c757d; }
+        .subscription-badge-basic { background-color: #007bff; }
+        .subscription-badge-pro { background-color: #fd7e14; }
+        .subscription-badge-enterprise { background-color: #dc3545; }
+        .wechat-btn { background-color: #07c160; border-color: #07c160; }
+        .wechat-btn:hover { background-color: #06a652; border-color: #06a652; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'documents:dashboard' %}">🤖 WPS智能文档生成</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <!-- Subscription Badge -->
+                        <span class="nav-link">
+                            <span class="badge subscription-badge-{{ user.subscription_plan }}">
+                                {{ user.get_subscription_plan_display }}
+                                {% if not user.is_subscription_active and user.subscription_plan != 'free' %}
+                                    <span class="badge bg-warning">已过期</span>
+                                {% endif %}
+                            </span>
+                        </span>
+                        
+                        <a class="nav-link" href="{% url 'documents:dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> 控制台
+                        </a>
+                        <a class="nav-link" href="{% url 'documents:generate_document' %}">
+                            <i class="fas fa-plus"></i> 生成文档
+                        </a>
+                        <a class="nav-link" href="{% url 'documents:document_list' %}">
+                            <i class="fas fa-file-alt"></i> 我的文档
+                        </a>
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'profile' %}">
+                                    <i class="fas fa-user-circle"></i> 个人资料
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'subscription_plans' %}">
+                                    <i class="fas fa-crown"></i> 订阅计划
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="fas fa-sign-out-alt"></i> 退出登录
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'login_options' %}">
+                            <i class="fas fa-sign-in-alt"></i> 登录
+                        </a>
+                        <a class="nav-link" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> 注册
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% if messages %}
+            <div class="container mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <div class="d-flex align-items-center">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle me-2"></i>
+                            {% elif message.tags == 'error' or message.tags == 'danger' %}
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% elif message.tags == 'info' %}
+                                <i class="fas fa-info-circle me-2"></i>
+                            {% endif %}
+                            <div>{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>WPS智能文档生成</h5>
+                    <p class="mb-2">AI驱动的专业文档创作平台</p>
+                    <p class="text-muted small">让文档创作更简单、更高效</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>快速链接</h5>
+                    <ul class="list-unstyled">
+                        {% if user.is_authenticated %}
+                            <li><a href="{% url 'documents:dashboard' %}" class="text-white-50 text-decoration-none">控制台</a></li>
+                            <li><a href="{% url 'documents:generate_document' %}" class="text-white-50 text-decoration-none">生成文档</a></li>
+                            <li><a href="{% url 'documents:document_list' %}" class="text-white-50 text-decoration-none">我的文档</a></li>
+                            <li><a href="{% url 'subscription_plans' %}" class="text-white-50 text-decoration-none">订阅计划</a></li>
+                        {% else %}
+                            <li><a href="{% url 'login_options' %}" class="text-white-50 text-decoration-none">用户登录</a></li>
+                            <li><a href="{% url 'register' %}" class="text-white-50 text-decoration-none">用户注册</a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>支持</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50 text-decoration-none">帮助文档</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">联系我们</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">隐私政策</a></li>
+                        <li><a href="#" class="text-white-50 text-decoration-none">服务条款</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0">&copy; 2024 WPS智能文档生成系统. 保留所有权利.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="social-links">
+                        <a href="#" class="text-white-50 me-3"><i class="fab fa-weixin"></i></a>
+                        <a href="#" class="text-white-50 me-3"><i class="fab fa-qq"></i></a>
+                        <a href="#" class="text-white-50"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Global JavaScript -->
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+        });
+
+        // Subscription plan limits warning
+        function checkSubscriptionLimits() {
+            // This would be populated from backend in a real implementation
+            const userPlan = '{{ user.subscription_plan }}';
+            const documentsUsed = 0; // This would come from backend
+            const documentsLimit = 5; // This would come from backend
+            
+            if (documentsUsed >= documentsLimit && userPlan === 'free') {
+                showLimitWarning();
+            }
+        }
+
+        function showLimitWarning() {
+            const warningHtml = `
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>免费版限制:</strong> 您本月已生成 ${documentsUsed}/${documentsLimit} 篇文档。
+                    <a href="{% url 'subscription_plans' %}" class="alert-link">升级计划</a> 以解锁更多功能。
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            // You can implement this to show when limits are reached
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', checkSubscriptionLimits);
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

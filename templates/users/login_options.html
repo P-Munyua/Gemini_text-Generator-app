@@ -1,0 +1,76 @@
+<!-- templates/users/login_options.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h4>选择登录方式</h4>
+                    <p class="text-muted mb-0">请选择您喜欢的登录方式</p>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Traditional Login Column -->
+                        <div class="col-md-6 border-end">
+                            <div class="mb-4">
+                                <h5 class="text-center">
+                                    <i class="fas fa-user"></i> 账号密码登录
+                                </h5>
+                                <a href="{% url 'login' %}" class="btn btn-primary w-100 mb-3 py-2">
+                                    <i class="fas fa-sign-in-alt"></i> 用户名/密码登录
+                                </a>
+                                <p class="text-muted small text-center">
+                                    使用用户名和密码登录您的账户
+                                </p>
+                            </div>
+                            
+                            <!-- Register Link -->
+                            <div class="text-center mt-4">
+                                <p>没有账户？</p>
+                                <a href="{% url 'register' %}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-user-plus"></i> 立即注册
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Alternative Login Methods Column -->
+                        <div class="col-md-6">
+                            <!-- SMS Login -->
+                            <div class="mb-4">
+                                <h6>手机号登录</h6>
+                                <a href="{% url 'sms_login' %}" class="btn btn-outline-success w-100 mb-2 py-2">
+                                    <i class="fas fa-mobile-alt"></i> 短信验证码登录
+                                </a>
+                                <p class="text-muted small">
+                                    通过手机短信验证码快速登录
+                                </p>
+                            </div>
+                            
+                            <!-- WeChat Login -->
+                            <div class="mb-4">
+                                <h6>第三方登录</h6>
+                                <a href="{{ wechat_auth_url }}" class="btn btn-success w-100 mb-2 py-2" style="background-color: #07c160; border-color: #07c160;">
+                                    <i class="fab fa-weixin"></i> 微信登录
+                                </a>
+                                <p class="text-muted small">
+                                    使用微信账号快速登录
+                                </p>
+                            </div>
+                            
+                            <!-- Demo Info -->
+                            <div class="alert alert-info mt-4">
+                                <h6><i class="fas fa-info-circle"></i> 演示信息</h6>
+                                <p class="mb-1 small">• 短信登录：任意手机号码均可使用</p>
+                                <p class="mb-1 small">• 微信登录：演示微信登录流程</p>
+                                <p class="mb-0 small">• 传统登录：使用用户名/密码登录</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

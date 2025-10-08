@@ -1,0 +1,33 @@
+<!-- templates/users/phone_verify.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="text-center">验证手机号</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        验证码已发送到您的手机，请输入6位验证码
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        <button type="submit" class="btn btn-success w-100 mt-3">
+                            <i class="fas fa-check"></i> 验证并登录
+                        </button>
+                    </form>
+                    <div class="text-center mt-3">
+                        <p>没有收到验证码？ <a href="{% url 'sms_login' %}">重新发送</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

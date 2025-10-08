@@ -1,0 +1,301 @@
+<!-- templates/users/subscription_plans.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>订阅计划</h2>
+                    <p class="text-muted">选择适合您的订阅计划，解锁更多功能</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-primary fs-6">当前计划: {{ user.get_subscription_plan_display }}</span>
+                    {% if user.is_subscription_active %}
+                        <span class="badge bg-success">有效</span>
+                    {% else %}
+                        <span class="badge bg-warning">已过期</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Current Plan Status -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5>当前订阅状态</h5>
+                            <p class="mb-1"><strong>计划:</strong> {{ user.get_subscription_plan_display }}</p>
+                            <p class="mb-1"><strong>状态:</strong> 
+                                {% if user.is_subscription_active %}
+                                    <span class="text-success">✅ 有效</span>
+                                {% else %}
+                                    <span class="text-warning">⚠️ 已过期</span>
+                                {% endif %}
+                            </p>
+                            {% if user.subscription_expires %}
+                                <p class="mb-0"><strong>到期时间:</strong> {{ user.subscription_expires|date:"Y年m月d日" }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'documents:dashboard' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-tachometer-alt"></i> 返回控制台
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription Plans -->
+            <div class="row">
+                {% for plan in plans %}
+                <div class="col-xl-3 col-lg-6 col-md-6 mb-4">
+                    <div class="card h-100 subscription-card {% if plan.name == user.subscription_plan %}border-primary shadow{% endif %}">
+                        <!-- Plan Header -->
+                        <div class="card-header text-center {% if plan.name == 'pro' %}bg-primary text-white{% elif plan.name == 'enterprise' %}bg-dark text-white{% else %}bg-light{% endif %}">
+                            <h5 class="card-title mb-1">{{ plan.get_name_display }}</h5>
+                            <h3 class="mb-0">
+                                {% if plan.price_monthly == 0 %}
+                                    免费
+                                {% else %}
+                                    ¥{{ plan.price_monthly }}
+                                    <small class="fs-6">/月</small>
+                                {% endif %}
+                            </h3>
+                            {% if plan.price_yearly > 0 %}
+                                <small class="text-muted">
+                                    年付: ¥{{ plan.price_yearly }}/年 (节省 ¥{{ plan.price_monthly|add:plan.price_monthly|add:plan.price_monthly }})
+                                </small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body">
+                            <!-- Plan Features -->
+                            <ul class="list-unstyled mb-4">
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.max_documents_per_month == 0 %}fa-infinity text-success{% elif plan.max_documents_per_month >= 20 %}fa-check text-success{% else %}fa-check text-primary{% endif %} me-2"></i>
+                                    <strong>
+                                        {% if plan.max_documents_per_month == 0 %}
+                                            无限制
+                                        {% else %}
+                                            {{ plan.max_documents_per_month }} 篇
+                                        {% endif %}
+                                    </strong> 文档/月
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.max_words_per_document == 0 %}fa-infinity text-success{% elif plan.max_words_per_document >= 5000 %}fa-check text-success{% else %}fa-check text-primary{% endif %} me-2"></i>
+                                    <strong>
+                                        {% if plan.max_words_per_document == 0 %}
+                                            无限制
+                                        {% else %}
+                                            {{ plan.max_words_per_document }} 字
+                                        {% endif %}
+                                    </strong> 每文档
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.support_charts %}fa-check text-success{% else %}fa-times text-danger{% endif %} me-2"></i>
+                                    图表支持
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.support_formulas %}fa-check text-success{% else %}fa-times text-danger{% endif %} me-2"></i>
+                                    数学公式
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.priority_support %}fa-check text-success{% else %}fa-times text-danger{% endif %} me-2"></i>
+                                    优先支持
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas {% if plan.api_access %}fa-check text-success{% else %}fa-times text-danger{% endif %} me-2"></i>
+                                    API访问
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="card-footer text-center bg-transparent">
+                            {% if plan.name == user.subscription_plan %}
+                                <button class="btn btn-outline-primary w-100" disabled>
+                                    <i class="fas fa-check"></i> 当前计划
+                                </button>
+                            {% else %}
+                                <a href="{% url 'upgrade_subscription' plan.name %}" 
+                                   class="btn {% if plan.name == 'pro' %}btn-primary{% elif plan.name == 'enterprise' %}btn-dark{% else %}btn-success{% endif %} w-100">
+                                    {% if plan.price_monthly == 0 %}
+                                        选择免费版
+                                    {% elif user.subscription_plan == 'free' %}
+                                        升级到 {{ plan.get_name_display }}
+                                    {% else %}
+                                        切换到 {{ plan.get_name_display }}
+                                    {% endif %}
+                                </a>
+                                {% if plan.price_yearly > 0 %}
+                                    <small class="text-muted d-block mt-1">
+                                        <a href="#" class="text-decoration-none">选择年付节省更多</a>
+                                    </small>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Feature Comparison Table -->
+            <div class="card mt-5">
+                <div class="card-header">
+                    <h5>功能对比表</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>功能</th>
+                                    {% for plan in plans %}
+                                    <th class="text-center">{{ plan.get_name_display }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>每月文档数量</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        {% if plan.max_documents_per_month == 0 %}
+                                            无限制
+                                        {% else %}
+                                            {{ plan.max_documents_per_month }} 篇
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <td>每文档字数限制</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        {% if plan.max_words_per_document == 0 %}
+                                            无限制
+                                        {% else %}
+                                            {{ plan.max_words_per_document }} 字
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <td>图表支持</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        <i class="fas {% if plan.support_charts %}fa-check text-success{% else %}fa-times text-danger{% endif %}"></i>
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <td>数学公式</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        <i class="fas {% if plan.support_formulas %}fa-check text-success{% else %}fa-times text-danger{% endif %}"></i>
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <td>优先技术支持</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        <i class="fas {% if plan.priority_support %}fa-check text-success{% else %}fa-times text-danger{% endif %}"></i>
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr>
+                                    <td>API访问</td>
+                                    {% for plan in plans %}
+                                    <td class="text-center">
+                                        <i class="fas {% if plan.api_access %}fa-check text-success{% else %}fa-times text-danger{% endif %}"></i>
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                <tr class="table-primary">
+                                    <td><strong>月付价格</strong></td>
+                                    {% for plan in plans %}
+                                    <td class="text-center fw-bold">
+                                        {% if plan.price_monthly == 0 %}
+                                            免费
+                                        {% else %}
+                                            ¥{{ plan.price_monthly }}
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>常见问题</h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="subscriptionFAQ">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    可以随时取消订阅吗？
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#subscriptionFAQ">
+                                <div class="accordion-body">
+                                    是的，您可以随时取消订阅。取消后，您的账户将恢复到免费版，但仍可访问已生成的文档。
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    支持哪些支付方式？
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#subscriptionFAQ">
+                                <div class="accordion-body">
+                                    我们支持微信支付、支付宝、银联等多种支付方式。
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    可以升级或降级计划吗？
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#subscriptionFAQ">
+                                <div class="accordion-body">
+                                    可以随时升级或降级您的订阅计划。升级立即生效，降级在当前计费周期结束后生效。
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.subscription-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.subscription-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+.subscription-card .card-header {
+    border-bottom: none;
+    padding: 1.5rem 1rem;
+}
+.subscription-card .card-footer {
+    border-top: 1px solid rgba(0,0,0,0.125);
+    padding: 1rem;
+}
+</style>
+{% endblock %}

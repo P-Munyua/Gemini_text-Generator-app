@@ -1,0 +1,56 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold">WPS智能文档生成系统</h1>
+        <p class="lead">AI驱动的专业文档创作平台，让文档写作更简单、更高效</p>
+        
+        {% if not user.is_authenticated %}
+        <div class="mt-4">
+            <a href="{% url 'login_options' %}" class="btn btn-light btn-lg me-3">立即登录</a>
+            <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">用户注册</a>
+        </div>
+        {% else %}
+        <div class="mt-4">
+            <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg me-3">进入控制台</a>
+            <a href="{% url 'generate_document' %}" class="btn btn-outline-light btn-lg">生成文档</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features section remains the same -->
+<div class="container my-5">
+    <div class="row text-center">
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-robot fa-3x text-primary mb-3"></i>
+                    <h5>AI智能生成</h5>
+                    <p>基于先进的AI技术，快速生成高质量的学术论文和商业报告</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-file-word fa-3x text-success mb-3"></i>
+                    <h5>WPS兼容格式</h5>
+                    <p>直接生成Word文档格式，完美兼容WPS Office</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <i class="fas fa-user-shield fa-3x text-info mb-3"></i>
+                    <h5>多种登录方式</h5>
+                    <p>支持账号密码、短信验证码、微信等多种登录方式</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
