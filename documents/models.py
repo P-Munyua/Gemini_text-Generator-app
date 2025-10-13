@@ -50,6 +50,9 @@ class DocumentGenerationTask(models.Model):
     error_message = models.TextField(blank=True, null=True, verbose_name='错误信息')
     created_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(blank=True, null=True)
+    generation_mode = models.CharField(max_length=20, choices=[('standard', '标准'), ('enhanced', '增强')], default='standard')
+    quality_score = models.FloatField(null=True, blank=True)
+    quality_report = models.JSONField(null=True, blank=True)
     
     def __str__(self):
         return f"{self.topic} - {self.user.username}"
@@ -75,6 +78,7 @@ class SubscriptionPlan(models.Model):
     price_monthly = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     price_yearly = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     max_documents_per_month = models.IntegerField(default=5)
+    support_enhanced = models.BooleanField(default=False)  
     max_words_per_document = models.IntegerField(default=2000)
     support_charts = models.BooleanField(default=True)
     support_formulas = models.BooleanField(default=False)

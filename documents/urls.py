@@ -12,4 +12,9 @@ urlpatterns = [
     path('download/<int:task_id>/', views.document_download, name='document_download'),
     path('quick-test/', views.quick_test, name='quick_test'),
     path('api/generate-content/', views.api_generate_content, name='api_generate_content'),
+    path('quality-test/', views.test_content_quality, name='quality_test'),
+    path('api/test-quality/', views.api_test_quality, name='api_test_quality'),
+    path('enhanced-generate/', views.enhanced_generate, name='enhanced_generate'),
+    path('debug-enhanced/', views.debug_enhanced_generate, name='debug_enhanced_generate'),\
+    path('subscription-plans/', views.subscription_plans, name='subscription_plans'),
 ]

@@ -1,275 +1,359 @@
 <!-- templates/documents/generate.html -->
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}高级文档生成 - 专业版{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container-fluid py-4">
     <div class="row">
-        <div class="col-md-8 mx-auto">
-            <!-- Subscription Status Card -->
-            <div class="card mb-4 border-{% if monthly_docs_remaining > 0 %}success{% else %}warning{% endif %}">
-                <div class="card-header bg-{% if monthly_docs_remaining > 0 %}light{% else %}warning text-dark{% endif %}">
-                    <div class="d-flex justify-content-between align-items-center">
+        <div class="col-lg-10 mx-auto">
+            <!-- Advanced Features Header -->
+            <div class="card border-warning shadow-lg mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-rocket fa-2x me-3"></i>
                         <div>
-                            <h6 class="mb-1">
-                                <i class="fas fa-crown me-2"></i>
-                                当前计划: <span class="badge bg-primary">{{ user.get_subscription_plan_display }}</span>
-                            </h6>
-                        </div>
-                        <div class="text-end">
-                            <small class="text-muted">
-                                本月使用: {{ monthly_docs_count }}/{% if user_plan.max_documents_per_month == 0 %}∞{% else %}{{ user_plan.max_documents_per_month }}{% endif %}
-                            </small>
+                            <h4 class="mb-1">高级文档生成 - 专业版</h4>
+                            <p class="mb-0">生成包含图表、流程图、数学公式的专业长文档 (5,000-40,000字)</p>
                         </div>
                     </div>
                 </div>
-                <div class="card-body py-3">
-                    <div class="row align-items-center">
+                <div class="card-body">
+                    <div class="row">
                         <div class="col-md-8">
-                            <div class="d-flex align-items-center">
-                                <div class="flex-grow-1">
-                                    <p class="mb-1">
-                                        <strong>剩余次数:</strong> 
-                                        <span class="badge bg-{% if monthly_docs_remaining > 0 %}success{% else %}danger{% endif %}">
-                                            {% if user_plan.max_documents_per_month == 0 %}
-                                                无限制
-                                            {% else %}
-                                                {{ monthly_docs_remaining }} 次
-                                            {% endif %}
-                                        </span>
-                                    </p>
-                                    <p class="mb-0 text-muted small">
-                                        <i class="fas fa-info-circle me-1"></i>
-                                        字数限制: {% if user_plan.max_words_per_document == 0 %}无限制{% else %}{{ user_plan.max_words_per_document }}字{% endif %}
-                                        • 图表: {% if user_plan.support_charts %}✅{% else %}❌{% endif %}
-                                        • 公式: {% if user_plan.support_formulas %}✅{% else %}❌{% endif %}
-                                    </p>
+                            <h5 class="text-warning mb-3">🎯 高级功能特性</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2"><i class="fas fa-chart-bar text-success me-2"></i> 4种专业数据图表</li>
+                                        <li class="mb-2"><i class="fas fa-project-diagram text-info me-2"></i> 2种流程图</li>
+                                        <li class="mb-2"><i class="fas fa-square-root-alt text-danger me-2"></i> 6+数学公式</li>
+                                        <li class="mb-2"><i class="fas fa-table text-primary me-2"></i> 详细数据表格</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2"><i class="fas fa-book text-success me-2"></i> 规范参考文献</li>
+                                        <li class="mb-2"><i class="fas fa-text-height text-info me-2"></i> 自动排版优化</li>
+                                        <li class="mb-2"><i class="fas fa-calculator text-danger me-2"></i> 字数精确控制</li>
+                                        <li class="mb-2"><i class="fas fa-check-circle text-primary me-2"></i> 质量分析报告</li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 text-end">
-                            {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
-                            <a href="{% url 'subscription_plans' %}" class="btn btn-warning btn-sm">
-                                <i class="fas fa-rocket me-1"></i> 升级计划
-                            </a>
-                            {% else %}
-                            <span class="badge bg-success">
-                                <i class="fas fa-check me-1"></i> 可生成
-                            </span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <!-- Progress Bar -->
-                    {% if user_plan.max_documents_per_month > 0 %}
-                    <div class="mt-2">
-                        <div class="progress" style="height: 6px;">
-                            <div class="progress-bar 
-                                {% if usage_percentage < 70 %}bg-success
-                                {% elif usage_percentage < 90 %}bg-warning
-                                {% else %}bg-danger{% endif %}" 
-                                style="width: {{ usage_percentage }}%">
+                        <div class="col-md-4 text-center">
+                            <div class="bg-light p-4 rounded border">
+                                <i class="fas fa-crown fa-3x text-warning mb-3"></i>
+                                <h5 class="text-warning">专业版功能</h5>
+                                <p class="text-muted mb-2">支持5,000-40,000字长文档</p>
+                                <div class="mt-3">
+                                    <span class="badge bg-success me-1">WPS兼容</span>
+                                    <span class="badge bg-info me-1">独立生成</span>
+                                    <span class="badge bg-warning">专业版</span>
+                                </div>
                             </div>
                         </div>
-                        <small class="text-muted">
-                            使用进度: {{ usage_percentage }}%
-                            {% if usage_percentage > 80 %}
-                            - 即将用完
-                            {% endif %}
-                        </small>
                     </div>
-                    {% endif %}
+                </div>
+            </div>
+
+            <!-- WPS Compliance Notice -->
+            <div class="alert alert-warning mb-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                    <div>
+                        <h6 class="mb-1">WPS合规说明</h6>
+                        <p class="mb-0">
+                            本系统使用开源技术生成文档，完全独立于WPS软件，避免任何反向工程或自动化限制问题。
+                            生成的.docx文件完全符合Microsoft Office标准，可在WPS中正常打开和编辑。
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Document Generation Form -->
-            <div class="card">
-                <div class="card-header">
-                    <h4>
-                        <i class="fas fa-file-alt me-2"></i>
-                        生成新文档
-                    </h4>
+            <!-- Generation Form -->
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-magic me-2 text-primary"></i>
+                        创建高级文档
+                    </h5>
                 </div>
                 <div class="card-body">
-                    {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
-                    <div class="alert alert-warning">
-                        <h6>
-                            <i class="fas fa-exclamation-triangle me-2"></i>
-                            已达到本月生成限制
-                        </h6>
-                        <p class="mb-2">您已经使用了本月的所有 {{ user_plan.max_documents_per_month }} 次生成机会。</p>
-                        <p class="mb-0">
-                            <a href="{% url 'subscription_plans' %}" class="alert-link">升级订阅计划</a> 
-                            以获得更多生成次数和高级功能。
-                        </p>
-                    </div>
-                    {% else %}
-                    <form method="post">
+                    <form method="post" id="advancedForm">
                         {% csrf_token %}
                         
-                        <div class="mb-3">
-                            <label for="topic" class="form-label">
-                                <i class="fas fa-pen me-1"></i>
-                                文档主题 *
-                            </label>
-                            <input type="text" class="form-control" id="topic" name="topic" 
-                                   placeholder="例如：人工智能在教育领域的应用研究" required
-                                   {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-4">
+                                    <label for="topic" class="form-label fw-bold">
+                                        <i class="fas fa-pen me-1 text-primary"></i>
+                                        文档主题 *
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" id="topic" name="topic" 
+                                           placeholder="例如：美国电影《阿凡达》对全球电影产业的影响分析" required
+                                           value="{{ request.GET.topic|default:'' }}">
+                                    <div class="form-text">请输入具体的文档主题，AI将基于此生成包含图表、公式的完整专业内容</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label for="word_count" class="form-label fw-bold">
+                                        <i class="fas fa-ruler me-1 text-primary"></i>
+                                        字数要求
+                                    </label>
+                                    <select class="form-select form-select-lg" id="word_count" name="word_count">
+                                        <option value="5000">5,000字 (深度分析)</option>
+                                        <option value="8000">8,000字 (研究报告)</option>
+                                        <option value="10000" selected>10,000字 (硕士论文)</option>
+                                        <option value="15000">15,000字 (深度研究)</option>
+                                        <option value="20000">20,000字 (博士论文)</option>
+                                        <option value="40000">40,000字 (学术专著)</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
-                        
-                        <div class="mb-3">
-                            <label for="document_type" class="form-label">
-                                <i class="fas fa-file me-1"></i>
+
+                        <div class="mb-4">
+                            <label for="document_type" class="form-label fw-bold">
+                                <i class="fas fa-file me-1 text-primary"></i>
                                 文档类型
                             </label>
-                            <select class="form-select" id="document_type" name="document_type"
-                                    {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
-                                <option value="academic" {% if default_type == 'academic' %}selected{% endif %}>📚 学术论文</option>
-                                <option value="business" {% if default_type == 'business' %}selected{% endif %}>💼 商业报告</option>
-                                <option value="general">📄 通用文档</option>
+                            <select class="form-select form-select-lg" id="document_type" name="document_type">
+                                <option value="academic">📚 学术论文（包含参考文献、研究方法、数据分析）</option>
+                                <option value="business">💼 商业报告（包含市场分析、战略建议、财务预测）</option>
+                                <option value="technical">🔧 技术文档（包含系统架构、技术方案、实施步骤）</option>
                             </select>
                         </div>
-                        
-                        <div class="mb-3">
-                            <label for="word_count" class="form-label">
-                                <i class="fas fa-ruler me-1"></i>
-                                字数要求
-                            </label>
-                            <input type="number" class="form-control" id="word_count" name="word_count" 
-                                   value="{% if user_plan.max_words_per_document > 0 %}{{ user_plan.max_words_per_document|add:'-500' }}{% else %}1000{% endif %}" 
-                                   min="500" 
-                                   max="{% if user_plan.max_words_per_document == 0 %}10000{% else %}{{ user_plan.max_words_per_document }}{% endif %}"
-                                   {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
-                            <div class="form-text">
-                                {% if user_plan.max_words_per_document > 0 %}
-                                    <i class="fas fa-info-circle me-1"></i>
-                                    您的计划支持最多 {{ user_plan.max_words_per_document }} 字（建议: 500-{{ user_plan.max_words_per_document }}字）
-                                {% else %}
-                                    <i class="fas fa-infinity me-1"></i>
-                                    无限制字数（建议: 500-10000字）
-                                {% endif %}
+
+                        <!-- Advanced Options -->
+                        <div class="card mb-4 border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-cogs me-2"></i>
+                                    高级选项
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="include_charts" name="include_charts" checked>
+                                            <label class="form-check-label fw-bold" for="include_charts">
+                                                <i class="fas fa-chart-bar me-1 text-success"></i>
+                                                包含专业图表
+                                            </label>
+                                            <div class="form-text">趋势图、分布图、对比图、相关性分析图</div>
+                                        </div>
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="include_formulas" name="include_formulas" checked>
+                                            <label class="form-check-label fw-bold" for="include_formulas">
+                                                <i class="fas fa-square-root-alt me-1 text-danger"></i>
+                                                包含数学公式
+                                            </label>
+                                            <div class="form-text">统计模型、计算公式、理论推导</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="include_tables" name="include_tables" checked>
+                                            <label class="form-check-label fw-bold" for="include_tables">
+                                                <i class="fas fa-table me-1 text-info"></i>
+                                                包含数据表格
+                                            </label>
+                                            <div class="form-text">详细数据对比和分析表格</div>
+                                        </div>
+                                        <div class="form-check form-switch mb-3">
+                                            <input class="form-check-input" type="checkbox" id="auto_formatting" name="auto_formatting" checked>
+                                            <label class="form-check-label fw-bold" for="auto_formatting">
+                                                <i class="fas fa-text-height me-1 text-warning"></i>
+                                                自动排版优化
+                                            </label>
+                                            <div class="form-text">专业文档格式和样式</div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        
-                        <div class="mb-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="include_charts" name="include_charts" 
-                                       {% if not user_plan.support_charts %}disabled{% else %}checked{% endif %}>
-                                <label class="form-check-label {% if not user_plan.support_charts %}text-muted{% endif %}" for="include_charts">
-                                    <i class="fas fa-chart-bar me-1"></i>
-                                    包含图表标记
-                                    {% if not user_plan.support_charts %}
-                                    <span class="badge bg-secondary ms-1">需升级</span>
-                                    {% endif %}
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="include_formulas" name="include_formulas"
-                                       {% if not user_plan.support_formulas %}disabled{% endif %}>
-                                <label class="form-check-label {% if not user_plan.support_formulas %}text-muted{% endif %}" for="include_formulas">
-                                    <i class="fas fa-square-root-alt me-1"></i>
-                                    包含公式标记
-                                    {% if not user_plan.support_formulas %}
-                                    <span class="badge bg-secondary ms-1">需升级</span>
-                                    {% endif %}
-                                </label>
-                            </div>
-                        </div>
-                        
-                        <!-- Feature Availability Alert -->
-                        {% if not user_plan.support_charts or not user_plan.support_formulas %}
-                        <div class="alert alert-info">
-                            <h6>
-                                <i class="fas fa-star me-2"></i>
-                                解锁高级功能
+
+                        <!-- Content Preview -->
+                        <div class="alert alert-info mb-4">
+                            <h6 class="mb-3">
+                                <i class="fas fa-magic me-2"></i>
+                                将自动生成以下专业内容：
                             </h6>
-                            <p class="mb-0">
-                                升级到 
-                                <a href="{% url 'subscription_plans' %}" class="alert-link">高级计划</a> 
-                                即可使用图表和公式等高级功能。
-                            </p>
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-chart-line text-success me-1"></i>
+                                        <small>专业图表</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-table text-info me-1"></i>
+                                        <small>数据表格</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-square-root-alt text-danger me-1"></i>
+                                        <small>数学公式</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-book text-primary me-1"></i>
+                                        <small>参考文献</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-project-diagram text-success me-1"></i>
+                                        <small>流程图</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-calculator text-info me-1"></i>
+                                        <small>统计分析</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-file-alt text-warning me-1"></i>
+                                        <small>规范结构</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-2">
+                                    <div class="border rounded p-2 bg-white">
+                                        <i class="fas fa-check-circle text-success me-1"></i>
+                                        <small>质量检测</small>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        {% endif %}
-                        
-                        <div class="alert alert-info">
-                            <h6>
-                                <i class="fas fa-lightbulb me-2"></i>
-                                提示
-                            </h6>
-                            <p class="mb-0">系统将使用AI生成专业文档内容，并自动创建Word文档格式。</p>
+
+                        <!-- Quality Assurance -->
+                        <div class="alert alert-success mb-4">
+                            <h6 class="mb-3"><i class="fas fa-award me-2"></i>质量保证</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 字数精确控制 (±2%)
+                                </div>
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 学术严谨性检测
+                                </div>
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 结构完整性验证
+                                </div>
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 数据一致性检查
+                                </div>
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 图表自动生成
+                                </div>
+                                <div class="col-md-6 mb-1">
+                                    <i class="fas fa-check text-success me-1"></i> 公式正确性验证
+                                </div>
+                            </div>
                         </div>
-                        
-                        <button type="submit" class="btn btn-primary btn-lg w-100 py-3" 
-                                {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}disabled{% endif %}>
+
+                        <button type="submit" class="btn btn-warning btn-lg w-100 py-3 fw-bold" id="generateBtn">
                             <i class="fas fa-rocket me-2"></i>
-                            {% if monthly_docs_remaining == 0 and user_plan.max_documents_per_month > 0 %}
-                                已达到生成限制
-                            {% else %}
-                                🚀 开始生成文档 (剩余 {{ monthly_docs_remaining }} 次)
-                            {% endif %}
+                            🚀 生成高级文档 (预计时间: <span id="timeEstimate">2-5分钟</span>)
                         </button>
                     </form>
-                    {% endif %}
                 </div>
             </div>
-            
-            <!-- Quick Actions -->
-            <div class="row mt-4">
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body text-center">
-                            <i class="fas fa-crown fa-2x text-warning mb-3"></i>
-                            <h6>需要更多次数？</h6>
-                            <p class="small text-muted">升级计划获得无限制生成</p>
-                            <a href="{% url 'subscription_plans' %}" class="btn btn-outline-warning btn-sm w-100">
-                                查看订阅计划
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-body text-center">
-                            <i class="fas fa-history fa-2x text-info mb-3"></i>
-                            <h6>查看历史文档</h6>
-                            <p class="small text-muted">管理您已生成的文档</p>
-                            <a href="{% url 'documents:document_list' %}" class="btn btn-outline-info btn-sm w-100">
-                                我的文档列表
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Example Topics -->
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h6>
-                        <i class="fas fa-lightbulb me-2"></i>
-                        主题示例
+
+            <!-- Examples Section -->
+            <div class="card mt-4 shadow">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i>
+                        高级文档示例主题
                     </h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <h6>📚 学术论文：</h6>
-                            <ul class="small">
-                                <li>人工智能在教育领域的应用研究</li>
-                                <li>区块链技术在供应链管理中的创新应用</li>
-                                <li>可持续发展与绿色能源的未来趋势</li>
-                                <li>机器学习在医疗诊断中的准确性与效率</li>
-                                <li>5G技术对物联网发展的影响分析</li>
-                            </ul>
+                            <h6 class="text-primary mb-3">📚 学术论文：</h6>
+                            <div class="list-group list-group-flush">
+                                {% with academic_examples="美国电影《阿凡达》对全球电影产业的影响分析|人工智能在医疗诊断中的准确性与伦理问题研究|区块链技术在供应链金融中的创新应用研究|气候变化对全球经济影响的量化分析|5G技术对物联网发展的推动作用研究" %}
+                                {% for example in academic_examples.split %}
+                                <a href="#" class="list-group-item list-group-item-action topic-example" data-topic="{{ example }}">
+                                    <small>{{ example }}</small>
+                                </a>
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <h6>💼 商业报告：</h6>
-                            <ul class="small">
-                                <li>2024年人工智能市场分析与发展策略</li>
-                                <li>远程办公模式对企业文化建设的影响研究</li>
-                                <li>新能源汽车行业竞争格局分析</li>
-                                <li>数字化转型对传统企业的影响与对策</li>
-                                <li>跨境电商发展趋势与市场机遇分析</li>
-                            </ul>
+                            <h6 class="text-success mb-3">💼 商业报告：</h6>
+                            <div class="list-group list-group-flush">
+                                {% with business_examples="2024年人工智能行业市场分析与发展趋势预测|新能源汽车产业链竞争格局与投资策略分析|数字化转型对传统制造业的影响与对策研究|跨境电商发展趋势与市场机遇分析报告|智能家居市场消费者行为分析与营销策略" %}
+                                {% for example in business_examples.split %}
+                                <a href="#" class="list-group-item list-group-item-action topic-example" data-topic="{{ example }}">
+                                    <small>{{ example }}</small>
+                                </a>
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6 class="text-info mb-3">🔧 技术文档：</h6>
+                            <div class="list-group list-group-flush">
+                                {% with technical_examples="基于深度学习的图像识别系统架构设计与实现|微服务架构在大型电商平台中的应用实践|区块链技术在数字身份认证系统中的安全性分析" %}
+                                {% for example in technical_examples.split %}
+                                <a href="#" class="list-group-item list-group-item-action topic-example" data-topic="{{ example }}">
+                                    <small>{{ example }}</small>
+                                </a>
+                                {% endfor %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Features Showcase -->
+            <div class="card mt-4 shadow">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-star me-2 text-warning"></i>生成内容特色</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="feature-item p-3 border rounded h-100">
+                                <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                                <h6>数据可视化</h6>
+                                <small class="text-muted">4种专业图表和流程图</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="feature-item p-3 border rounded h-100">
+                                <i class="fas fa-calculator fa-2x text-success mb-2"></i>
+                                <h6>数学公式</h6>
+                                <small class="text-muted">6+专业公式推导</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="feature-item p-3 border rounded h-100">
+                                <i class="fas fa-table fa-2x text-info mb-2"></i>
+                                <h6>数据表格</h6>
+                                <small class="text-muted">详细统计分析表格</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="feature-item p-3 border rounded h-100">
+                                <i class="fas fa-file-alt fa-2x text-warning mb-2"></i>
+                                <h6>专业格式</h6>
+                                <small class="text-muted">自动排版优化</small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -278,79 +362,197 @@
     </div>
 </div>
 
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-cog fa-spin me-2"></i>
+                    正在生成高级文档
+                </h5>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-warning mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5 class="mb-3">正在生成: <span id="currentTopic" class="text-primary"></span></h5>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" style="width: 100%"></div>
+                </div>
+                <p class="text-muted mb-2">
+                    <i class="fas fa-info-circle me-1"></i>
+                    正在创建包含图表、公式和专业排版的完整文档
+                </p>
+                <small class="text-muted">
+                    预计需要 <span id="estimatedTime">2-5</span> 分钟，请勿关闭页面
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
 <style>
+.card {
+    transition: transform 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.feature-item {
+    transition: all 0.3s ease;
+}
+.feature-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    border-color: #0d6efd !important;
+}
+.topic-example {
+    transition: all 0.2s ease;
+    border: none;
+    border-bottom: 1px solid #dee2e6;
+}
+.topic-example:hover {
+    background-color: #f8f9fa;
+    color: #0d6efd;
+    border-color: #0d6efd;
+}
+.topic-example:last-child {
+    border-bottom: none;
+}
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    border: none;
+    transition: all 0.3s ease;
+}
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+}
 .progress {
     background-color: #e9ecef;
     border-radius: 10px;
 }
 .progress-bar {
     border-radius: 10px;
-    transition: width 0.6s ease;
-}
-.card {
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    border: 1px solid #e3e6f0;
-}
-.card-header {
-    background-color: #f8f9fc;
-    border-bottom: 1px solid #e3e6f0;
-}
-.btn-lg {
-    font-weight: 600;
-    letter-spacing: 0.5px;
 }
 </style>
 
 <script>
-// Update word count max based on user plan
 document.addEventListener('DOMContentLoaded', function() {
-    const wordCountInput = document.getElementById('word_count');
-    const maxWords = {{ user_plan.max_words_per_document|default:10000 }};
+    const form = document.getElementById('advancedForm');
+    const generateBtn = document.getElementById('generateBtn');
+    const timeEstimate = document.getElementById('timeEstimate');
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    const currentTopicSpan = document.getElementById('currentTopic');
+    const estimatedTimeSpan = document.getElementById('estimatedTime');
     
-    if (maxWords > 0) {
-        wordCountInput.max = maxWords;
-        wordCountInput.title = `最大字数: ${maxWords}`;
-    }
-    
-    // Update button text with remaining count
-    const submitButton = document.querySelector('button[type="submit"]');
-    if (submitButton && !submitButton.disabled) {
-        const remaining = {{ monthly_docs_remaining }};
-        if (remaining === 1) {
-            submitButton.innerHTML = '<i class="fas fa-rocket me-2"></i> 🚀 开始生成文档 (最后1次机会)';
-        }
-    }
-    
-    // Add real-time validation for word count
-    wordCountInput.addEventListener('input', function() {
-        const value = parseInt(this.value);
-        const max = parseInt(this.max);
-        
-        if (value > max) {
-            this.value = max;
-            showToast(`字数不能超过 ${max} 字`, 'warning');
-        }
+    // Topic example click handler
+    document.querySelectorAll('.topic-example').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const topic = this.getAttribute('data-topic');
+            document.getElementById('topic').value = topic;
+            
+            // Scroll to form and focus
+            document.getElementById('topic').focus();
+            document.getElementById('topic').scrollIntoView({ behavior: 'smooth' });
+        });
     });
-});
-
-function showToast(message, type = 'info') {
-    // Simple toast notification
-    const toast = document.createElement('div');
-    toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
-    toast.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
-    toast.innerHTML = `
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    `;
-    document.body.appendChild(toast);
     
-    // Auto remove after 3 seconds
-    setTimeout(() => {
-        if (toast.parentNode) {
-            toast.parentNode.removeChild(toast);
+    // Word count change handler
+    document.getElementById('word_count').addEventListener('change', function() {
+        const wordCount = parseInt(this.value);
+        let timeText, estimatedTime;
+        
+        if (wordCount <= 8000) {
+            timeText = '2-4分钟';
+            estimatedTime = '2-4';
+        } else if (wordCount <= 15000) {
+            timeText = '3-6分钟';
+            estimatedTime = '3-6';
+        } else {
+            timeText = '5-10分钟';
+            estimatedTime = '5-10';
         }
-    }, 3000);
-}
+        
+        timeEstimate.textContent = timeText;
+        estimatedTimeSpan.textContent = estimatedTime;
+    });
+    
+    // Form submission handler
+    form.addEventListener('submit', function(e) {
+        const topic = document.getElementById('topic').value.trim();
+        const wordCount = parseInt(document.getElementById('word_count').value);
+        
+        if (!topic) {
+            e.preventDefault();
+            showToast('请输入文档主题', 'warning');
+            document.getElementById('topic').focus();
+            return;
+        }
+        
+        if (wordCount > 10000) {
+            const confirmed = confirm(`您选择了生成 ${wordCount.toLocaleString()} 字的长文档，这可能需要较长时间。是否继续？`);
+            if (!confirmed) {
+                e.preventDefault();
+                return;
+            }
+        }
+        
+        // Show loading modal
+        currentTopicSpan.textContent = topic;
+        loadingModal.show();
+        
+        // Update button state
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<i class="fas fa-cog fa-spin me-2"></i> 正在生成中...';
+        
+        // Prevent multiple submissions
+        form.querySelectorAll('button, input[type="submit"]').forEach(btn => {
+            btn.disabled = true;
+        });
+    });
+    
+    function showToast(message, type = 'info') {
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 1060; min-width: 300px;';
+        toast.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                <div>${message}</div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 5000);
+    }
+    
+    // Handle page refresh/back - re-enable button
+    window.addEventListener('pageshow', function() {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-rocket me-2"></i> 🚀 生成高级文档 (预计时间: <span id="timeEstimate">2-5分钟</span>)';
+        
+        // Re-enable all form elements
+        form.querySelectorAll('button, input[type="submit"]').forEach(btn => {
+            btn.disabled = false;
+        });
+    });
+    
+    // Initialize time estimate
+    document.getElementById('word_count').dispatchEvent(new Event('change'));
+});
 </script>
-
 {% endblock %}

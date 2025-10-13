@@ -15,6 +15,7 @@ class Command(BaseCommand):
                 'max_words_per_document': 2000,
                 'support_charts': True,
                 'support_formulas': False,
+                'support_enhanced': False,  # ADD THIS
                 'priority_support': False,
                 'api_access': False,
             },
@@ -26,6 +27,7 @@ class Command(BaseCommand):
                 'max_words_per_document': 5000,
                 'support_charts': True,
                 'support_formulas': True,
+                'support_enhanced': False,  # ADD THIS
                 'priority_support': False,
                 'api_access': False,
             },
@@ -37,6 +39,7 @@ class Command(BaseCommand):
                 'max_words_per_document': 10000,
                 'support_charts': True,
                 'support_formulas': True,
+                'support_enhanced': True,  # ADD THIS - Enable for pro
                 'priority_support': True,
                 'api_access': True,
             },
@@ -48,6 +51,7 @@ class Command(BaseCommand):
                 'max_words_per_document': 0,   # 0 means unlimited
                 'support_charts': True,
                 'support_formulas': True,
+                'support_enhanced': True,  # ADD THIS - Definitely enable for enterprise
                 'priority_support': True,
                 'api_access': True,
             }
@@ -58,15 +62,26 @@ class Command(BaseCommand):
                 name=plan_data['name'],
                 defaults=plan_data
             )
+            
             if created:
                 self.stdout.write(
                     self.style.SUCCESS(f'✅ Created {plan.get_name_display()} plan')
                 )
             else:
-                # Update existing plan
+                # Update existing plan with ALL fields including support_enhanced
                 for key, value in plan_data.items():
                     setattr(plan, key, value)
                 plan.save()
                 self.stdout.write(
-                    self.style.WARNING(f'📝 Updated {plan.get_name_display()} plan')
+                    self.style.WARNING(f'📝 Updated {plan.get_name_display()} plan - Enhanced: {plan.support_enhanced}')
                 )
+        
+        # Display summary
+        self.stdout.write("\n" + "="*50)
+        self.stdout.write(self.style.SUCCESS("📊 Subscription Plans Summary:"))
+        for plan in SubscriptionPlan.objects.all():
+            self.stdout.write(
+                f"• {plan.get_name_display():<12} | Enhanced: {plan.support_enhanced:<6} | "
+                f"Docs: {plan.max_documents_per_month or 'Unlimited':<8} | "
+                f"Words: {plan.max_words_per_document or 'Unlimited':<8}"
+            )

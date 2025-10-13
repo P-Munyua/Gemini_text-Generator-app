@@ -1,110 +1,205 @@
 <!-- templates/documents/dashboard.html -->
 {% extends 'base.html' %}
+{% load static %}
+
+{% block title %}智能文档生成系统 - 仪表板{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-md-8">
-            <h2>欢迎回来, {{ user.username }}! 👋</h2>
-            <p class="text-muted">智能文档生成系统已就绪</p>
-        </div>
-        <div class="col-md-4 text-end">
-            <a href="{% url 'documents:generate_document' %}" class="btn btn-primary btn-lg">🚀 生成新文档</a>
-        </div>
-    </div>
-
-    <!-- Stats -->
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card text-white bg-primary">
-                <div class="card-body">
-                    <h5 class="card-title">{{ total_tasks }}</h5>
-                    <p class="card-text">总文档数</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-success">
-                <div class="card-body">
-                    <h5 class="card-title">{{ completed_tasks }}</h5>
-                    <p class="card-text">已完成</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-white bg-info">
-                <div class="card-body">
-                    <h5 class="card-title">{{ user_tasks.count }}</h5>
-                    <p class="card-text">最近文档</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Recent Documents -->
-    <div class="row mt-4">
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5>最近生成的文档</h5>
-                </div>
+            <div class="card bg-gradient-primary text-white shadow-lg">
                 <div class="card-body">
-                    {% if user_tasks %}
-                        <div class="list-group">
-                            {% for task in user_tasks %}
-                            <a href="{% url 'documents:document_detail' task.id %}" class="list-group-item list-group-item-action">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h6 class="mb-1">{{ task.topic }}</h6>
-                                    <small class="text-{% if task.status == 'completed' %}success{% else %}warning{% endif %}">
-                                        {{ task.get_status_display }}
-                                    </small>
-                                </div>
-                                <p class="mb-1">类型: {{ task.get_document_type_display }} | 字数: {{ task.word_count }}</p>
-                                <small>创建时间: {{ task.created_at|date:"Y-m-d H:i" }}</small>
-                            </a>
-                            {% endfor %}
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">欢迎回来, {{ user.username }}! 👋</h2>
+                            <p class="mb-0 opacity-75">智能文档生成系统已就绪，开始创建专业文档</p>
                         </div>
-                    {% else %}
-                        <p class="text-muted">还没有生成过文档，<a href="{% url 'documents:generate_document' %}">立即开始</a>！</p>
-                    {% endif %}
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'documents:enhanced_generate' %}" class="btn btn-warning btn-lg me-2">
+                                <i class="fas fa-rocket me-1"></i>
+                                高级生成
+                            </a>
+                            <a href="{% url 'documents:generate_document' %}" class="btn btn-light btn-lg">
+                                <i class="fas fa-file-alt me-1"></i>
+                                标准生成
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="row mt-4">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                总文档数
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_tasks }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-file-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                已完成
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ completed_tasks }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                平均质量评分
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% if recent_quality_scores %}
+                                    {{ recent_quality_scores.0.quality_score|default:"-" }}/100
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                本月剩余
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ user_plan.max_documents_per_month|default:"∞" }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Start Section -->
+    <div class="row mb-4">
         <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5>快速开始</h5>
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>
+                        快速开始
+                    </h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-4 mb-3">
-                            <div class="card feature-card">
-                                <div class="card-body text-center">
-                                    <h5>📚 学术论文</h5>
-                                    <p>生成专业的学术论文</p>
-                                    <a href="{% url 'documents:generate_document' %}?type=academic" class="btn btn-outline-primary">开始生成</a>
+                        <!-- Standard Generation -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body text-center p-4">
+                                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                        <i class="fas fa-file-alt fa-2x text-primary"></i>
+                                    </div>
+                                    <h5 class="card-title text-primary">标准生成</h5>
+                                    <p class="card-text text-muted mb-3">
+                                        快速生成1,000-5,000字的文档，适合日常使用和快速内容创建
+                                    </p>
+                                    <div class="mb-3">
+                                        <span class="badge bg-light text-dark me-1">快速</span>
+                                        <span class="badge bg-light text-dark me-1">简洁</span>
+                                        <span class="badge bg-light text-dark">高效</span>
+                                    </div>
+                                    <a href="{% url 'documents:generate_document' %}" class="btn btn-primary btn-lg w-100">
+                                        <i class="fas fa-play me-1"></i>
+                                        开始标准生成
+                                    </a>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="card feature-card">
-                                <div class="card-body text-center">
-                                    <h5>💼 商业报告</h5>
-                                    <p>创建专业的商业分析报告</p>
-                                    <a href="{% url 'documents:generate_document' %}?type=business" class="btn btn-outline-success">开始生成</a>
+
+                        <!-- Advanced Generation -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-warning shadow-lg">
+                                <div class="card-body text-center p-4 position-relative">
+                                    <span class="position-absolute top-0 start-50 translate-middle badge bg-warning text-dark">
+                                        <i class="fas fa-crown me-1"></i>
+                                        专业版
+                                    </span>
+                                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                        <i class="fas fa-rocket fa-2x text-warning"></i>
+                                    </div>
+                                    <h5 class="card-title text-warning">高级生成</h5>
+                                    <p class="card-text text-muted mb-3">
+                                        生成5,000-40,000字的专业文档，包含图表、公式、流程图和专业排版
+                                    </p>
+                                    <div class="mb-3">
+                                        <span class="badge bg-warning text-dark me-1">图表</span>
+                                        <span class="badge bg-warning text-dark me-1">公式</span>
+                                        <span class="badge bg-warning text-dark">专业</span>
+                                    </div>
+                                    <a href="{% url 'documents:enhanced_generate' %}" class="btn btn-warning btn-lg w-100">
+                                        <i class="fas fa-bolt me-1"></i>
+                                        开始高级生成
+                                    </a>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 mb-3">
-                            <div class="card feature-card">
-                                <div class="card-body text-center">
-                                    <h5>🔬 快速测试</h5>
-                                    <p>测试AI内容生成功能</p>
-                                    <a href="{% url 'documents:quick_test' %}" class="btn btn-outline-info">立即测试</a>
+
+                        <!-- Quick Tools -->
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 border-info">
+                                <div class="card-body text-center p-4">
+                                    <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                                        <i class="fas fa-tools fa-2x text-info"></i>
+                                    </div>
+                                    <h5 class="card-title text-info">工具与测试</h5>
+                                    <p class="card-text text-muted mb-3">
+                                        使用我们的工具进行内容质量测试和快速AI生成体验
+                                    </p>
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'documents:quality_test' %}" class="btn btn-outline-info">
+                                            <i class="fas fa-chart-line me-1"></i>
+                                            质量测试
+                                        </a>
+                                        <a href="{% url 'documents:quick_test' %}" class="btn btn-outline-info">
+                                            <i class="fas fa-vial me-1"></i>
+                                            快速测试
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -113,5 +208,263 @@
             </div>
         </div>
     </div>
+
+    <!-- Recent Documents & Quality Scores -->
+    <div class="row">
+        <!-- Recent Documents -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2 text-primary"></i>
+                        最近生成的文档
+                    </h5>
+                    <a href="{% url 'documents:document_list' %}" class="btn btn-sm btn-outline-primary">
+                        查看全部
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if user_tasks %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>主题</th>
+                                        <th>类型</th>
+                                        <th>字数</th>
+                                        <th>质量</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for task in user_tasks %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <strong class="me-2">{{ task.topic|truncatechars:30 }}</strong>
+                                                {% if task.generation_mode == 'enhanced' %}
+                                                <span class="badge bg-warning" title="高级生成">
+                                                    <i class="fas fa-rocket fa-xs"></i>
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            <small class="text-muted">{{ task.created_at|date:"m-d H:i" }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ task.get_document_type_display }}</span>
+                                        </td>
+                                        <td>
+                                            {% if task.actual_word_count %}
+                                            <span class="fw-bold">{{ task.actual_word_count }}字</span>
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if task.quality_score %}
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress me-2" style="width: 60px; height: 8px;">
+                                                    <div class="progress-bar 
+                                                        {% if task.quality_score >= 80 %}bg-success
+                                                        {% elif task.quality_score >= 60 %}bg-warning
+                                                        {% else %}bg-danger{% endif %}" 
+                                                        style="width: {{ task.quality_score }}%">
+                                                    </div>
+                                                </div>
+                                                <small class="fw-bold">{{ task.quality_score }}</small>
+                                            </div>
+                                            {% else %}
+                                            <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if task.status == 'completed' %}bg-success
+                                                {% elif task.status == 'processing' %}bg-warning
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ task.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'documents:document_detail' task.id %}" 
+                                                   class="btn btn-outline-primary" title="查看详情">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                {% if task.status == 'completed' and task.output_file %}
+                                                <a href="{% url 'documents:document_download' task.id %}" 
+                                                   class="btn btn-outline-success" title="下载文档">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-file-alt fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">还没有生成的文档</h5>
+                            <p class="text-muted mb-3">立即开始创建您的第一个专业文档</p>
+                            <a href="{% url 'documents:generate_document' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-1"></i>
+                                开始生成文档
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quality Analysis & Quick Stats -->
+        <div class="col-lg-4 mb-4">
+            <!-- Quality Scores -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2 text-success"></i>
+                        质量分析
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_quality_scores %}
+                        <div class="list-group list-group-flush">
+                            {% for task in recent_quality_scores %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex w-100 justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ task.topic|truncatechars:25 }}</h6>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                                <div class="progress-bar 
+                                                    {% if task.quality_score >= 80 %}bg-success
+                                                    {% elif task.quality_score >= 60 %}bg-warning
+                                                    {% else %}bg-danger{% endif %}" 
+                                                    style="width: {{ task.quality_score }}%">
+                                                </div>
+                                            </div>
+                                            <span class="badge 
+                                                {% if task.quality_score >= 80 %}bg-success
+                                                {% elif task.quality_score >= 60 %}bg-warning
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ task.quality_score }}
+                                            </span>
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ task.completed_at|date:"m-d H:i" }}
+                                            {% if task.generation_mode == 'enhanced' %}
+                                            · <i class="fas fa-rocket text-warning" title="高级生成"></i>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                            <p class="text-muted mb-0">暂无质量分析数据</p>
+                            <small class="text-muted">生成文档后即可查看质量评分</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2 text-info"></i>
+                        系统信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+                                <h6 class="mb-1">高级功能</h6>
+                                <small class="text-muted">图表 · 公式 · 排版</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                                <h6 class="mb-1">WPS兼容</h6>
+                                <small class="text-muted">完全合规</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-cogs fa-2x text-primary mb-2"></i>
+                                <h6 class="mb-1">AI驱动</h6>
+                                <small class="text-muted">智能生成</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <i class="fas fa-check-circle fa-2x text-info mb-2"></i>
+                                <h6 class="mb-1">质量保证</h6>
+                                <small class="text-muted">自动检测</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<style>
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.card:hover {
+    transform: translateY(-2px);
+}
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+}
+.progress {
+    background-color: #eaecf4;
+    border-radius: 10px;
+}
+.progress-bar {
+    border-radius: 10px;
+}
+.feature-card {
+    transition: all 0.3s ease;
+}
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth animations
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+    });
+
+    // Animate cards on load
+    setTimeout(() => {
+        cards.forEach((card, index) => {
+            setTimeout(() => {
+                card.style.transition = 'all 0.6s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    }, 200);
+});
+</script>
 {% endblock %}

@@ -1,0 +1,172 @@
+<!-- templates/documents/subscription_plans.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}订阅计划 - 智能文档生成系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-crown me-2"></i>
+                        订阅计划
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Current Plan -->
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-user me-2"></i>
+                            当前计划: {{ current_plan.name|title }}
+                        </h5>
+                        <p class="mb-0">
+                            每月 {{ current_plan.max_documents_per_month }} 篇文档 · 
+                            每篇最多 {{ current_plan.max_words_per_document }} 字 · 
+                            {% if current_plan.support_enhanced %}支持高级功能{% else %}基础功能{% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Plans Grid -->
+                    <div class="row">
+                        {% for plan in plans %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 {% if plan.name == current_plan.name %}border-primary shadow{% else %}border{% endif %}">
+                                <div class="card-header text-center {% if plan.name == 'professional' %}bg-warning text-dark{% elif plan.name == 'premium' %}bg-success text-white{% else %}bg-light{% endif %}">
+                                    <h5 class="card-title mb-1">{{ plan.name|title }}</h5>
+                                    {% if plan.name == current_plan.name %}
+                                    <span class="badge bg-primary">当前计划</span>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <div class="text-center mb-4">
+                                        <h3 class="text-primary">¥{{ plan.price }}</h3>
+                                        <small class="text-muted">每月</small>
+                                    </div>
+                                    
+                                    <ul class="list-unstyled mb-4">
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success me-2"></i>
+                                            {{ plan.max_documents_per_month }} 篇文档/月
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check text-success me-2"></i>
+                                            最多 {{ plan.max_words_per_document }} 字/篇
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas {% if plan.support_charts %}fa-check text-success{% else %}fa-times text-muted{% endif %} me-2"></i>
+                                            图表功能
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas {% if plan.support_formulas %}fa-check text-success{% else %}fa-times text-muted{% endif %} me-2"></i>
+                                            数学公式
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas {% if plan.support_enhanced %}fa-check text-success{% else %}fa-times text-muted{% endif %} me-2"></i>
+                                            高级生成
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas {% if plan.support_enhanced %}fa-check text-success{% else %}fa-times text-muted{% endif %} me-2"></i>
+                                            质量分析
+                                        </li>
+                                    </ul>
+                                    
+                                    {% if plan.name == current_plan.name %}
+                                    <button class="btn btn-outline-primary w-100" disabled>
+                                        当前计划
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-primary w-100">
+                                        升级计划
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Feature Comparison -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">功能对比</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>功能</th>
+                                            <th>免费版</th>
+                                            <th>高级版</th>
+                                            <th>专业版</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>每月文档数量</td>
+                                            <td>5 篇</td>
+                                            <td>50 篇</td>
+                                            <td>200 篇</td>
+                                        </tr>
+                                        <tr>
+                                            <td>单篇文档字数</td>
+                                            <td>3,000 字</td>
+                                            <td>10,000 字</td>
+                                            <td>40,000 字</td>
+                                        </tr>
+                                        <tr>
+                                            <td>图表功能</td>
+                                            <td><i class="fas fa-times text-danger"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <td>数学公式</td>
+                                            <td><i class="fas fa-times text-danger"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <td>高级生成</td>
+                                            <td><i class="fas fa-times text-danger"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <td>质量分析</td>
+                                            <td><i class="fas fa-times text-danger"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                            <td><i class="fas fa-check text-success"></i></td>
+                                        </tr>
+                                        <tr>
+                                            <td>价格</td>
+                                            <td>免费</td>
+                                            <td>¥29.99/月</td>
+                                            <td>¥99.99/月</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Back to Generation -->
+                    <div class="text-center mt-4">
+                        <a href="{% url 'documents:generate_document' %}" class="btn btn-outline-primary me-2">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            返回文档生成
+                        </a>
+                        <a href="{% url 'documents:enhanced_generate' %}" class="btn btn-warning">
+                            <i class="fas fa-rocket me-1"></i>
+                            尝试高级生成
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

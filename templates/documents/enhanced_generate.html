@@ -1,0 +1,349 @@
+<!-- templates/documents/enhanced_generate.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}增强文档生成 - 专业长文档{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-rocket me-2"></i>
+                        增强文档生成 - 专业长文档
+                    </h4>
+                    <p class="mb-0 mt-2 opacity-75">
+                        生成包含图表、流程图、数学公式的专业长文档 (5,000-40,000字)
+                    </p>
+                </div>
+                <div class="card-body">
+                    <!-- Subscription Status -->
+                    <div class="alert alert-info d-flex align-items-center">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <div>
+                            <strong>当前计划: {{ user_plan.name }}</strong>
+                            {% if user_plan.support_enhanced %}
+                                <span class="badge bg-success ms-2">支持增强生成</span>
+                            {% else %}
+                                <span class="badge bg-danger ms-2">不支持增强生成</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if not user_plan.support_enhanced %}
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            升级订阅计划
+                        </h5>
+                        <p class="mb-2">您的当前订阅计划不支持增强文档生成功能。</p>
+                        <a href="{% url 'documents:subscription_plans' %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-crown me-1"></i>
+                            升级计划
+                        </a>
+                    </div>
+                    {% endif %}
+
+                    {% if user_plan.support_enhanced %}
+                    <form method="post" id="enhancedGenerateForm">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <!-- Topic Input -->
+                                <div class="mb-4">
+                                    <label for="topic" class="form-label">
+                                        <strong>文档主题 *</strong>
+                                    </label>
+                                    <input type="text" class="form-control form-control-lg" 
+                                           id="topic" name="topic" 
+                                           placeholder="例如：美国电影《阿凡达》对全球电影产业的影响分析"
+                                           required>
+                                    <div class="form-text">请输入详细的文档主题，这将影响生成内容的质量</div>
+                                </div>
+
+                                <!-- Document Type -->
+                                <div class="mb-4">
+                                    <label class="form-label">
+                                        <strong>文档类型 *</strong>
+                                    </label>
+                                    <div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="document_type" id="academic" 
+                                                   value="academic" checked>
+                                            <label class="form-check-label" for="academic">
+                                                <i class="fas fa-graduation-cap me-1"></i>
+                                                学术论文
+                                            </label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" 
+                                                   name="document_type" id="business" 
+                                                   value="business">
+                                            <label class="form-check-label" for="business">
+                                                <i class="fas fa-chart-line me-1"></i>
+                                                商业报告
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Word Count -->
+                                <div class="mb-4">
+                                    <label for="word_count" class="form-label">
+                                        <strong>目标字数 *</strong>
+                                        <span class="text-muted">(5,000 - 40,000字)</span>
+                                    </label>
+                                    <div class="row align-items-center">
+                                        <div class="col-8">
+                                            <input type="range" class="form-range" 
+                                                   id="word_count_slider" 
+                                                   min="5000" max="40000" step="1000" 
+                                                   value="10000">
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="number" class="form-control" 
+                                                   id="word_count" name="word_count" 
+                                                   min="5000" max="40000" 
+                                                   value="10000" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-text">
+                                        <span id="word_count_display">10,000 字</span> 
+                                        - 推荐字数: 学术论文 8,000-20,000字 | 商业报告 5,000-15,000字
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <!-- Features Included -->
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <i class="fas fa-star me-1"></i>
+                                        包含功能
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled mb-0">
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                4种专业图表
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                2种流程图
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                6+数学公式
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                数据表格
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                自动排版
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                质量分析
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check text-success me-2"></i>
+                                                中文字体优化
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Generation Time Estimate -->
+                                <div class="card border-info mt-3">
+                                    <div class="card-header bg-info text-white">
+                                        <i class="fas fa-clock me-1"></i>
+                                        预计生成时间
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <h4 id="time_estimate">2-4 分钟</h4>
+                                        <small class="text-muted">根据文档长度和复杂度</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sample Output Preview -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <strong>生成内容预览</strong>
+                            </label>
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3 mb-3">
+                                            <div class="border rounded p-3">
+                                                <i class="fas fa-chart-bar fa-2x text-primary mb-2"></i>
+                                                <h6>趋势分析图</h6>
+                                                <small class="text-muted">数据可视化</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="border rounded p-3">
+                                                <i class="fas fa-project-diagram fa-2x text-success mb-2"></i>
+                                                <h6>流程图</h6>
+                                                <small class="text-muted">流程示意</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="border rounded p-3">
+                                                <i class="fas fa-square-root-alt fa-2x text-warning mb-2"></i>
+                                                <h6>数学公式</h6>
+                                                <small class="text-muted">专业推导</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="border rounded p-3">
+                                                <i class="fas fa-table fa-2x text-info mb-2"></i>
+                                                <h6>数据表格</h6>
+                                                <small class="text-muted">统计分析</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'documents:generate_document' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                返回标准生成
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-4" id="generateBtn">
+                                <i class="fas fa-rocket me-2"></i>
+                                开始增强生成
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Examples -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        主题示例
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">学术论文</h6>
+                                    <p class="card-text small">
+                                        "人工智能在医疗诊断中的应用与伦理问题研究"<br>
+                                        "气候变化对农业生产影响的实证分析"<br>
+                                        "数字化转型对企业组织架构的重构研究"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">商业报告</h6>
+                                    <p class="card-text small">
+                                        "新能源汽车市场发展趋势与竞争格局分析"<br>
+                                        "跨境电商平台的商业模式创新研究"<br>
+                                        "数字化转型下传统零售业的战略转型路径"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">影视分析</h6>
+                                    <p class="card-text small">
+                                        "美国电影《阿凡达》对全球电影产业的影响分析"<br>
+                                        "流媒体平台对传统影视行业的影响研究"<br>
+                                        "中国电影市场国际化发展策略研究"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const wordCountSlider = document.getElementById('word_count_slider');
+    const wordCountInput = document.getElementById('word_count');
+    const wordCountDisplay = document.getElementById('word_count_display');
+    const timeEstimate = document.getElementById('time_estimate');
+
+    function updateWordCountDisplay(value) {
+        const formattedValue = parseInt(value).toLocaleString();
+        wordCountDisplay.textContent = `${formattedValue} 字`;
+        
+        // Update time estimate based on word count
+        if (value < 10000) {
+            timeEstimate.textContent = '1-2 分钟';
+        } else if (value < 20000) {
+            timeEstimate.textContent = '2-4 分钟';
+        } else if (value < 30000) {
+            timeEstimate.textContent = '3-5 分钟';
+        } else {
+            timeEstimate.textContent = '4-6 分钟';
+        }
+    }
+
+    // Sync slider and input
+    wordCountSlider.addEventListener('input', function() {
+        wordCountInput.value = this.value;
+        updateWordCountDisplay(this.value);
+    });
+
+    wordCountInput.addEventListener('input', function() {
+        let value = parseInt(this.value);
+        if (value < 5000) value = 5000;
+        if (value > 40000) value = 40000;
+        this.value = value;
+        wordCountSlider.value = value;
+        updateWordCountDisplay(value);
+    });
+
+    // Form submission handler
+    document.getElementById('enhancedGenerateForm').addEventListener('submit', function(e) {
+        const generateBtn = document.getElementById('generateBtn');
+        const originalText = generateBtn.innerHTML;
+        
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>生成中...';
+        
+        // Show loading state
+        setTimeout(() => {
+            generateBtn.innerHTML = originalText;
+            generateBtn.disabled = false;
+        }, 10000);
+    });
+
+    // Initialize display
+    updateWordCountDisplay(wordCountInput.value);
+});
+</script>
+{% endblock %}

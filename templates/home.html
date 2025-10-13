@@ -14,8 +14,8 @@
         </div>
         {% else %}
         <div class="mt-4">
-            <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg me-3">进入控制台</a>
-            <a href="{% url 'generate_document' %}" class="btn btn-outline-light btn-lg">生成文档</a>
+            <a href="{% url 'documents:dashboard' %}" class="btn btn-light btn-lg me-3">进入控制台</a>
+            <a href="{% url 'documents:generate_document' %}" class="btn btn-outline-light btn-lg">生成文档</a>
         </div>
         {% endif %}
     </div>

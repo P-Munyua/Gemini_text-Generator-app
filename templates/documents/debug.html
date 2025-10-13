@@ -1,0 +1,79 @@
+<!-- templates/documents/debug_generate.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-header">
+                    <h4>调试文档生成</h4>
+                </div>
+                <div class="card-body">
+                    <form id="debugForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">主题</label>
+                            <input type="text" class="form-control" name="topic" value="机器学习在金融风控中的应用" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">字数</label>
+                            <input type="number" class="form-control" name="word_count" value="1000" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">测试生成</button>
+                    </form>
+                    
+                    <div id="result" class="mt-4"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('debugForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const resultDiv = document.getElementById('result');
+    
+    resultDiv.innerHTML = '<div class="alert alert-info">生成中...</div>';
+    
+    fetch('{% url "documents:debug_generate" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h5>✅ ${data.message}</h5>
+                    <p><strong>文件路径:</strong> ${data.file_path}</p>
+                    <p><strong>内容预览:</strong></p>
+                    <pre style="background: #f8f9fa; padding: 10px; border-radius: 5px; max-height: 300px; overflow-y: auto;">${data.content_preview}</pre>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h5>❌ 生成失败</h5>
+                    <p><strong>错误信息:</strong> ${data.error}</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h5>❌ 请求失败</h5>
+                <p>${error}</p>
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}
