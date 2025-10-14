@@ -1,7 +1,6 @@
 import logging
 import random
 import re
-import re  
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
@@ -44,7 +43,7 @@ class GeminiIntegration:
         sections = [
             self._generate_detailed_abstract(topic),
             self._generate_comprehensive_introduction(topic),
-            self._generate_extensive_literature_review(topic),  # ADD THIS METHOD
+            self._generate_extensive_literature_review(topic),
             self._generate_detailed_methodology(topic),
             self._generate_comprehensive_results(topic),
             self._generate_in_depth_discussion(topic),
@@ -83,9 +82,245 @@ class GeminiIntegration:
             content = self._expand_content_with_details(content, word_count - current_count, topic)
         
         return content
+
+    # ADD ALL THE MISSING TEMPLATE METHODS
+    def _academic_template_1(self, topic, word_count, chart_markers, formula_markers):
+        """First academic template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        formula = random.choice(formula_markers) if formula_markers else ""
+        
+        return f"""学术论文：{topic}的深入研究与分析
+
+摘要
+本文系统性地探讨了{topic}的发展历程、现状特征及未来趋势。通过综合运用多种研究方法，深入剖析了该领域的核心问题与关键技术，为相关理论研究与实践应用提供了重要参考依据。研究结果表明，该领域具有显著的发展潜力和广泛的应用前景。
+
+1. 引言
+随着科学技术的迅猛发展和社会需求的日益增长，{topic}已成为当前学术界和产业界共同关注的热点领域。本研究旨在全面梳理该领域的发展脉络，分析其面临的主要挑战，并展望未来的发展方向。
+
+2. 文献综述
+近年来，关于{topic}的研究呈现出蓬勃发展的态势。国内外学者从不同视角出发，运用多种理论框架和研究方法，取得了丰硕的研究成果{chart}。这些研究为我们深入理解该领域提供了坚实的理论基础。
+
+3. 研究方法
+本研究采用定性与定量相结合的研究方法{formula}，通过系统的数据收集和严谨的分析过程，确保研究结论的科学性和可靠性。研究设计充分考虑了实际应用场景的需求。
+
+4. 研究结果
+实证研究显示，{topic}在多个应用场景中均表现出显著的优势{chart}。具体而言，在效率提升、质量改进、成本优化等方面都取得了令人瞩目的成效。这些成果为该领域的进一步发展奠定了坚实基础。
+
+5. 讨论与分析
+尽管{topic}展现出广阔的发展前景，但在实际推进过程中仍面临诸多挑战。需要从技术创新、管理优化、政策支持等多个维度寻求有效的解决方案，以推动该领域的健康可持续发展。
+
+6. 结论
+{topic}代表了重要的发展方向，具有深远的理论意义和实践价值。通过持续的技术创新和完善的制度建设，有望为相关领域的发展注入新的活力，创造更大的社会经济效益。
+
+参考文献
+[1] 张三, 李四. {topic}研究综述[J]. 学术期刊, 2024, 45(2): 12-25.
+[2] 王五, 赵六. {topic}的发展趋势分析[J]. 科学研究, 2023, 36(4): 45-58.
+[3] Smith, J., & Johnson, M. (2023). Advanced Research on {topic}. International Journal of Science, 15(3), 78-92."""
     
-    # ADD ALL THE MISSING METHODS BELOW
+    def _academic_template_2(self, topic, word_count, chart_markers, formula_markers):
+        """Second academic template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        formula = random.choice(formula_markers) if formula_markers else ""
+        
+        return f"""深度研究：{topic}的理论与实践探索
+
+摘要
+本研究围绕{topic}展开系统性分析，从理论基础到实践应用进行了全面探讨。通过构建多维度的分析框架，揭示了该领域的内在规律和发展路径，为相关研究提供了新的视角和方法论支持。
+
+1. 研究背景
+在当今快速发展的时代背景下，{topic}作为重要的研究领域，其理论价值和实践意义日益凸显。本研究旨在深入探讨该领域的核心问题和发展趋势。
+
+2. 理论框架
+基于现有的理论体系，本研究构建了完整的分析框架{formula}。该框架充分考虑了{topic}的多维特征和复杂关系，为实证研究提供了理论指导。
+
+3. 实证分析
+通过系统的数据收集和分析{chart}，本研究验证了理论假设的合理性。实证结果表明，{topic}在多个维度均表现出显著的特征和规律。
+
+4. 创新发现
+本研究在{topic}领域取得了多项创新发现，这些发现不仅丰富了理论体系，也为实践应用提供了新的思路和方法。
+
+5. 实践意义
+研究成果具有重要的实践价值，可以为相关政策制定和实际工作提供科学依据和操作指南。
+
+参考文献
+[1] 李明, 张华. {topic}理论研究进展[J]. 现代学术, 2024, 38(1): 23-35.
+[2] 陈晓, 王强. {topic}实证研究方法[M]. 高等教育出版社, 2023.
+[3] Johnson, R., & Brown, S. (2022). Theoretical Perspectives on {topic}. International Journal of Research, 20(2), 45-60."""
     
+    def _academic_template_3(self, topic, word_count, chart_markers, formula_markers):
+        """Third academic template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        formula = random.choice(formula_markers) if formula_markers else ""
+        
+        return f"""综合研究：{topic}的多维度分析
+
+摘要
+本文采用多学科交叉的研究方法，对{topic}进行了全面系统的分析。研究涵盖了理论探索、方法创新和实践应用等多个层面，形成了完整的研究体系。
+
+1. 引言
+{topic}作为跨学科的研究领域，涉及多个知识体系的融合。本研究通过整合不同学科的理论和方法，构建了综合性的研究框架。
+
+2. 研究方法论
+本研究采用混合研究方法{formula}，结合定量分析和质性研究，确保研究结论的科学性和可靠性。研究方法的设计充分考虑了{topic}的复杂性特征。
+
+3. 研究发现
+通过深入的数据分析{chart}，本研究发现了{topic}领域的重要规律和特征。这些发现为理解该领域的本质提供了新的证据。
+
+4. 理论贡献
+本研究在理论层面做出了重要贡献，提出了新的概念框架和分析模型，推动了{topic}研究的理论发展。
+
+5. 结论与展望
+研究结论为{topic}领域的未来发展指明了方向，同时也提出了需要进一步探讨的问题和研究路径。
+
+参考文献
+[1] 刘伟, 孙静. {topic}跨学科研究[J]. 科学进展, 2024, 42(3): 67-78.
+[2] 黄明, 周涛. {topic}方法论研究[M]. 科学出版社, 2023.
+[3] Wilson, P., & Davis, M. (2021). Interdisciplinary Approaches to {topic}. Academic Press."""
+    
+    def _business_template_1(self, topic, word_count, chart_markers):
+        """First business template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        
+        return f"""商业分析报告：{topic}的市场前景与战略建议
+
+执行摘要
+本报告深入分析了{topic}的市场现状、发展趋势及商业机会，为相关企业制定发展战略提供了全面的参考依据。研究表明，该领域具有显著的增长潜力和投资价值。
+
+1. 市场背景
+随着经济环境的不断变化和技术的快速发展，{topic}已成为当前商业领域的重要发展方向。准确把握市场动态和发展趋势，对于企业把握商机、规避风险具有重要意义。
+
+2. 市场分析
+当前{topic}市场呈现出快速增长的态势{chart}。从市场规模、用户需求、竞争格局等多个维度分析，该领域具有广阔的发展空间和良好的盈利前景。
+
+3. 竞争格局
+主要竞争者在该领域展开了激烈的市场竞争。通过分析各竞争者的战略定位、产品特点和市场表现，可以为企业制定差异化竞争策略提供参考。
+
+4. 机会与挑战
+{topic}领域既存在巨大的发展机遇，也面临着诸多挑战。企业需要准确把握市场机会，同时有效应对各种风险和不确定性。
+
+5. 战略建议
+基于深入的市场分析，提出以下战略建议：加强技术创新、优化产品结构、拓展市场渠道、提升服务质量、加强人才培养等。
+
+6. 实施计划
+为确保战略的有效实施，建议制定详细的实施计划，包括明确的时间表、资源配置方案和绩效评估机制。
+
+结论
+{topic}代表了重要的商业发展方向，通过科学的战略规划和有效的执行，企业有望在该领域取得显著的业务增长和市场竞争优势。"""
+    
+    def _business_template_2(self, topic, word_count, chart_markers):
+        """Second business template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        
+        return f"""商业策略报告：{topic}的发展路径与实施方案
+
+执行摘要
+本报告系统分析了{topic}的商业价值和发展路径，为企业制定切实可行的发展战略提供了专业建议。研究显示，该领域具有重要的战略意义和投资价值。
+
+1. 行业概述
+{topic}作为新兴的商业领域，正受到越来越多企业的关注。深入了解行业特性和发展规律，对于企业把握发展机遇具有关键作用。
+
+2. 市场环境分析
+从政策环境、经济环境、技术环境和社会环境等多个角度分析{chart}，全面把握{topic}领域的发展条件和市场机会。
+
+3. 商业模式创新
+在{topic}领域，商业模式的创新至关重要。通过分析成功的商业模式案例，为企业提供创新思路和实践参考。
+
+4. 风险评估
+深入分析{topic}领域面临的主要风险，包括市场风险、技术风险、运营风险等，并提出相应的风险防控措施。
+
+5. 发展策略
+基于全面的分析，提出具体的发展策略建议，包括市场进入策略、产品开发策略、营销推广策略和合作伙伴策略等。
+
+6. 绩效评估
+建立科学的绩效评估体系，帮助企业及时了解战略实施效果，并根据实际情况调整和优化发展策略。
+
+结论
+通过科学的战略规划和有效的执行管理，企业可以在{topic}领域实现可持续发展，创造显著的经济效益和社会价值。"""
+    
+    def _business_template_3(self, topic, word_count, chart_markers):
+        """Third business template variant"""
+        chart = random.choice(chart_markers) if chart_markers else ""
+        
+        return f"""市场研究报告：{topic}的商业价值与发展前景
+
+执行摘要
+本研究报告全面评估了{topic}的商业价值和发展前景，为企业决策提供了可靠的市场依据。分析表明，该领域具有重要的战略投资价值。
+
+1. 市场概况
+{topic}市场正处于快速发展阶段，市场规模持续扩大，用户需求不断增长。准确把握市场动态对于企业制定有效的发展战略至关重要。
+
+2. 用户需求分析
+深入分析目标用户的需求特征{chart}，包括需求类型、需求强度、购买行为等，为企业产品开发和市场定位提供依据。
+
+3. 技术发展趋势
+分析{topic}领域的技术发展现状和未来趋势，帮助企业把握技术发展方向，制定相应的技术发展战略。
+
+4. 投资价值评估
+从投资回报率、风险收益比、市场增长潜力等多个维度评估{topic}领域的投资价值，为投资者的决策提供参考。
+
+5. 发展建议
+基于深入的市场研究，提出具体的发展建议，包括产品创新建议、市场拓展建议、运营优化建议和人才培养建议等。
+
+6. 未来展望
+展望{topic}领域的未来发展前景，分析可能的发展机遇和挑战，为企业制定长期发展战略提供指导。
+
+结论
+{topic}领域具有广阔的发展前景和重要的商业价值，通过科学的战略规划和有效的执行管理，企业可以在该领域取得显著的成功。"""
+
+    # CONTENT GENERATION METHODS
+    def _get_enhanced_academic_content(self, topic, word_count, include_charts=True, include_formulas=True):
+        """Generate topic-aware academic content with proper structure"""
+        # Enhanced chart and formula placeholders with specific types
+        chart_markers = [
+            "[柱状图:数据对比分析]",
+            "[折线图:趋势变化]",
+            "[饼图:结构分布]",
+            "[散点图:相关性分析]"
+        ] if include_charts else [""]
+        
+        formula_markers = [
+            "[公式:回归分析模型]",
+            "[公式:相关性系数计算]",
+            "[公式:假设检验]",
+            "[公式:方差分析]"
+        ] if include_formulas else [""]
+        
+        templates = [
+            self._academic_template_1(topic, word_count, chart_markers, formula_markers),
+            self._academic_template_2(topic, word_count, chart_markers, formula_markers),
+            self._academic_template_3(topic, word_count, chart_markers, formula_markers)
+        ]
+        
+        content = random.choice(templates)
+        
+        # Adjust content to match word count more closely
+        content = self._adjust_content_length(content, word_count, topic)
+        
+        return content
+    
+    def _get_enhanced_business_content(self, topic, word_count, include_charts=True):
+        """Generate topic-aware business content with proper structure"""
+        chart_markers = [
+            "[柱状图:市场数据对比]",
+            "[折线图:业务增长趋势]",
+            "[饼图:市场份额分布]",
+            "[仪表盘:关键绩效指标]"
+        ] if include_charts else [""]
+        
+        templates = [
+            self._business_template_1(topic, word_count, chart_markers),
+            self._business_template_2(topic, word_count, chart_markers),
+            self._business_template_3(topic, word_count, chart_markers)
+        ]
+        
+        content = random.choice(templates)
+        
+        # Adjust content to match word count more closely
+        content = self._adjust_content_length(content, word_count, topic)
+        
+        return content
+
+    # COMPREHENSIVE CONTENT SECTIONS
     def _generate_detailed_abstract(self, topic):
         """Generate detailed abstract for comprehensive content"""
         return f"""摘要
@@ -382,183 +617,6 @@ class GeminiIntegration:
                 break
         
         return content
-    
-    # Keep all the existing methods from your original file...
-    def _get_enhanced_academic_content(self, topic, word_count, include_charts=True, include_formulas=True):
-        """Generate topic-aware academic content with proper structure"""
-        # Enhanced chart and formula placeholders with specific types
-        chart_markers = [
-            "[柱状图:数据对比分析]",
-            "[折线图:趋势变化]",
-            "[饼图:结构分布]",
-            "[散点图:相关性分析]"
-        ] if include_charts else [""]
-        
-        formula_markers = [
-            "[公式:回归分析模型]",
-            "[公式:相关性系数计算]",
-            "[公式:假设检验]",
-            "[公式:方差分析]"
-        ] if include_formulas else [""]
-        
-        templates = [
-            self._academic_template_1(topic, word_count, chart_markers, formula_markers),
-            self._academic_template_2(topic, word_count, chart_markers, formula_markers),
-            self._academic_template_3(topic, word_count, chart_markers, formula_markers)
-        ]
-        
-        content = random.choice(templates)
-        
-        # Adjust content to match word count more closely
-        content = self._adjust_content_length(content, word_count, topic)
-        
-        return content
-    
-    # Include all your existing template methods (_academic_template_1, _academic_template_2, etc.)
-    def _academic_template_1(self, topic, word_count, chart_markers, formula_markers):
-        chart = random.choice(chart_markers) if chart_markers else ""
-        formula = random.choice(formula_markers) if formula_markers else ""
-        
-        return f"""学术论文：{topic}的深入研究与分析
-
-摘要
-本文系统性地探讨了{topic}的发展历程、现状特征及未来趋势。通过综合运用多种研究方法，深入剖析了该领域的核心问题与关键技术，为相关理论研究与实践应用提供了重要参考依据。研究结果表明，该领域具有显著的发展潜力和广泛的应用前景。
-
-1. 引言
-随着科学技术的迅猛发展和社会需求的日益增长，{topic}已成为当前学术界和产业界共同关注的热点领域。本研究旨在全面梳理该领域的发展脉络，分析其面临的主要挑战，并展望未来的发展方向。
-
-2. 文献综述
-近年来，关于{topic}的研究呈现出蓬勃发展的态势。国内外学者从不同视角出发，运用多种理论框架和研究方法，取得了丰硕的研究成果{chart}。这些研究为我们深入理解该领域提供了坚实的理论基础。
-
-3. 研究方法
-本研究采用定性与定量相结合的研究方法{formula}，通过系统的数据收集和严谨的分析过程，确保研究结论的科学性和可靠性。研究设计充分考虑了实际应用场景的需求。
-
-4. 研究结果
-实证研究显示，{topic}在多个应用场景中均表现出显著的优势{chart}。具体而言，在效率提升、质量改进、成本优化等方面都取得了令人瞩目的成效。这些成果为该领域的进一步发展奠定了坚实基础。
-
-5. 讨论与分析
-尽管{topic}展现出广阔的发展前景，但在实际推进过程中仍面临诸多挑战。需要从技术创新、管理优化、政策支持等多个维度寻求有效的解决方案，以推动该领域的健康可持续发展。
-
-6. 结论
-{topic}代表了重要的发展方向，具有深远的理论意义和实践价值。通过持续的技术创新和完善的制度建设，有望为相关领域的发展注入新的活力，创造更大的社会经济效益。
-
-参考文献
-[1] 张三, 李四. {topic}研究综述[J]. 学术期刊, 2024, 45(2): 12-25.
-[2] 王五, 赵六. {topic}的发展趋势分析[J]. 科学研究, 2023, 36(4): 45-58.
-[3] Smith, J., & Johnson, M. (2023). Advanced Research on {topic}. International Journal of Science, 15(3), 78-92."""
-    
-    # Include all other existing methods (_academic_template_2, _academic_template_3, 
-    # _business_template_1, _business_template_2, _business_template_3, 
-    # _adjust_content_length, _count_words, etc.)
-    
-    def _get_enhanced_business_content(self, topic, word_count, include_charts=True):
-        """Generate topic-aware business content with proper structure"""
-        chart_markers = [
-            "[柱状图:市场数据对比]",
-            "[折线图:业务增长趋势]",
-            "[饼图:市场份额分布]",
-            "[仪表盘:关键绩效指标]"
-        ] if include_charts else [""]
-        
-        templates = [
-            self._business_template_1(topic, word_count, chart_markers),
-            self._business_template_2(topic, word_count, chart_markers),
-            self._business_template_3(topic, word_count, chart_markers)
-        ]
-        
-        content = random.choice(templates)
-        
-        # Adjust content to match word count more closely
-        content = self._adjust_content_length(content, word_count, topic)
-        
-        return content
-    
-    def _business_template_1(self, topic, word_count, chart_markers):
-        chart = random.choice(chart_markers) if chart_markers else ""
-        
-        return f"""商业分析报告：{topic}的市场前景与战略建议
-
-执行摘要
-本报告深入分析了{topic}的市场现状、发展趋势及商业机会，为相关企业制定发展战略提供了全面的参考依据。研究表明，该领域具有显著的增长潜力和投资价值。
-
-1. 市场背景
-随着经济环境的不断变化和技术的快速发展，{topic}已成为当前商业领域的重要发展方向。准确把握市场动态和发展趋势，对于企业把握商机、规避风险具有重要意义。
-
-2. 市场分析
-当前{topic}市场呈现出快速增长的态势{chart}。从市场规模、用户需求、竞争格局等多个维度分析，该领域具有广阔的发展空间和良好的盈利前景。
-
-3. 竞争格局
-主要竞争者在该领域展开了激烈的市场竞争。通过分析各竞争者的战略定位、产品特点和市场表现，可以为企业制定差异化竞争策略提供参考。
-
-4. 机会与挑战
-{topic}领域既存在巨大的发展机遇，也面临着诸多挑战。企业需要准确把握市场机会，同时有效应对各种风险和不确定性。
-
-5. 战略建议
-基于深入的市场分析，提出以下战略建议：加强技术创新、优化产品结构、拓展市场渠道、提升服务质量、加强人才培养等。
-
-6. 实施计划
-为确保战略的有效实施，建议制定详细的实施计划，包括明确的时间表、资源配置方案和绩效评估机制。
-
-结论
-{topic}代表了重要的商业发展方向，通过科学的战略规划和有效的执行，企业有望在该领域取得显著的业务增长和市场竞争优势。"""
-    
-    def _business_template_2(self, topic, word_count, chart_markers):
-        chart = random.choice(chart_markers) if chart_markers else ""
-        
-        return f"""商业策略报告：{topic}的发展路径与实施方案
-
-执行摘要
-本报告系统分析了{topic}的商业价值和发展路径，为企业制定切实可行的发展战略提供了专业建议。研究显示，该领域具有重要的战略意义和投资价值。
-
-1. 行业概述
-{topic}作为新兴的商业领域，正受到越来越多企业的关注。深入了解行业特性和发展规律，对于企业把握发展机遇具有关键作用。
-
-2. 市场环境分析
-从政策环境、经济环境、技术环境和社会环境等多个角度分析{chart}，全面把握{topic}领域的发展条件和市场机会。
-
-3. 商业模式创新
-在{topic}领域，商业模式的创新至关重要。通过分析成功的商业模式案例，为企业提供创新思路和实践参考。
-
-4. 风险评估
-深入分析{topic}领域面临的主要风险，包括市场风险、技术风险、运营风险等，并提出相应的风险防控措施。
-
-5. 发展策略
-基于全面的分析，提出具体的发展策略建议，包括市场进入策略、产品开发策略、营销推广策略和合作伙伴策略等。
-
-6. 绩效评估
-建立科学的绩效评估体系，帮助企业及时了解战略实施效果，并根据实际情况调整和优化发展策略。
-
-结论
-通过科学的战略规划和有效的执行管理，企业可以在{topic}领域实现可持续发展，创造显著的经济效益和社会价值。"""
-    
-    def _business_template_3(self, topic, word_count, chart_markers):
-        chart = random.choice(chart_markers) if chart_markers else ""
-        
-        return f"""市场研究报告：{topic}的商业价值与发展前景
-
-执行摘要
-本研究报告全面评估了{topic}的商业价值和发展前景，为企业决策提供了可靠的市场依据。分析表明，该领域具有重要的战略投资价值。
-
-1. 市场概况
-{topic}市场正处于快速发展阶段，市场规模持续扩大，用户需求不断增长。准确把握市场动态对于企业制定有效的发展战略至关重要。
-
-2. 用户需求分析
-深入分析目标用户的需求特征{chart}，包括需求类型、需求强度、购买行为等，为企业产品开发和市场定位提供依据。
-
-3. 技术发展趋势
-分析{topic}领域的技术发展现状和未来趋势，帮助企业把握技术发展方向，制定相应的技术发展战略。
-
-4. 投资价值评估
-从投资回报率、风险收益比、市场增长潜力等多个维度评估{topic}领域的投资价值，为投资者的决策提供参考。
-
-5. 发展建议
-基于深入的市场研究，提出具体的发展建议，包括产品创新建议、市场拓展建议、运营优化建议和人才培养建议等。
-
-6. 未来展望
-展望{topic}领域的未来发展前景，分析可能的发展机遇和挑战，为企业制定长期发展战略提供指导。
-
-结论
-{topic}领域具有广阔的发展前景和重要的商业价值，通过科学的战略规划和有效的执行管理，企业可以在该领域取得显著的成功。"""
     
     def _adjust_content_length(self, content, target_word_count, topic):
         """Adjust content length to match target word count"""
